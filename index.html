@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>工程制图模拟题</title>
+    <style>
+      :root {
+        --bg: #e9edf0;
+        --paper: #ffffff;
+        --ink: #1b2431;
+        --ink-soft: #4a5568;
+        --line: #c8d2dc;
+        --line-strong: #5b7186;
+        --accent: #17557f;
+        --accent-soft: #e3edf5;
+        --red: #b3352b;
+        --red-soft: #fbeae8;
+        --green: #1e7a46;
+        --green-soft: #e6f4ec;
+        --amber: #9a6a12;
+        --amber-soft: #faf1da;
+        --input-bg: #fbfcfd;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1319;
+          --paper: #171f29;
+          --ink: #e7edf4;
+          --ink-soft: #a5b3c2;
+          --line: #33424f;
+          --line-strong: #63798c;
+          --accent: #7db8e8;
+          --accent-soft: #1d3049;
+          --red: #e58a7d;
+          --red-soft: #3d2320;
+          --green: #6fce97;
+          --green-soft: #1d3325;
+          --amber: #e3b959;
+          --amber-soft: #38300f;
+          --input-bg: #111922;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+        font-size: 16px;
+        line-height: 1.75;
+        padding: 20px 12px 48px;
+      }
+      .sheet {
+        max-width: 880px;
+        margin: 0 auto;
+        background: var(--paper);
+        border: 2px solid var(--line-strong);
+        outline: 1px solid var(--line);
+        outline-offset: 5px;
+        padding: clamp(20px, 4.5vw, 44px);
+        position: relative;
+      }
+      /* 对中标志：画在图框四边中点 */
+      .sheet::before, .sheet::after {
+        content: ""; position: absolute; background: var(--line-strong);
+      }
+      .sheet::before { left: 50%; top: -9px; width: 2px; height: 14px; transform: translateX(-50%); }
+      .sheet::after { left: 50%; bottom: -9px; width: 2px; height: 14px; transform: translateX(-50%); }
+
+      .paper-head { text-align: center; border-bottom: 3px double var(--line-strong); padding-bottom: 16px; margin-bottom: 8px; }
+      .paper-head h1 {
+        margin: 0 0 4px;
+        font-family: "Songti SC", "STSong", "SimSun", serif;
+        font-size: clamp(26px, 5.4vw, 36px);
+        font-weight: 700;
+        letter-spacing: .12em;
+      }
+      .paper-head .meta { color: var(--ink-soft); font-size: 14px; letter-spacing: .06em; }
+      .info-table {
+        width: 100%; border-collapse: collapse; margin: 16px 0 4px; font-size: 14.5px;
+      }
+      .info-table th, .info-table td {
+        border: 1px solid var(--line-strong); padding: 7px 10px; text-align: left;
+      }
+      .info-table th { background: var(--accent-soft); font-weight: 600; white-space: nowrap; width: 64px; }
+      .info-table td.score-cell { color: var(--red); font-weight: 700; }
+
+      .notice {
+        border: 1.5px solid var(--red);
+        background: var(--red-soft);
+        padding: 12px 16px;
+        margin: 18px 0 6px;
+        font-size: 15px;
+      }
+      .notice strong { color: var(--red); }
+      .notice p { margin: 0; }
+
+      section { margin-top: 34px; }
+      .sec-head {
+        display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+        border-bottom: 1.5px solid var(--line-strong);
+        padding-bottom: 6px; margin-bottom: 18px;
+      }
+      .sec-head h2 {
+        margin: 0; font-size: 20px; font-weight: 700; letter-spacing: .04em;
+        font-family: "Songti SC", "STSong", "SimSun", serif;
+      }
+      .sec-head .sec-score {
+        margin-left: auto; font-size: 14px; color: var(--ink-soft);
+      }
+      .sec-head .sec-score b { color: var(--red); font-size: 16px; }
+      .sec-note { color: var(--ink-soft); font-size: 14px; margin: -8px 0 16px; }
+
+      .q { margin-bottom: 26px; }
+      .q-text { margin: 0 0 10px; font-weight: 600; }
+      .q-text .qno { color: var(--accent); margin-right: 4px; }
+      .q-text .pts { color: var(--ink-soft); font-weight: 400; font-size: 13.5px; }
+
+      .options { display: grid; gap: 8px; }
+      @media (min-width: 640px) { .options.two-col { grid-template-columns: 1fr 1fr; } }
+      .opt {
+        display: flex; align-items: flex-start; gap: 10px;
+        border: 1px solid var(--line); border-radius: 6px;
+        padding: 10px 12px; cursor: pointer; min-height: 44px;
+        background: var(--input-bg);
+      }
+      .opt:hover { border-color: var(--line-strong); }
+      .opt input { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--accent); flex: none; }
+      .opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+      .opt .letter { font-weight: 700; color: var(--accent); flex: none; }
+      .opt.is-correct { border-color: var(--green); background: var(--green-soft); }
+      .opt.is-wrong { border-color: var(--red); background: var(--red-soft); }
+      .opt.is-missed { border-color: var(--green); border-style: dashed; }
+      .opt svg { display: block; }
+      .judge-opts { display: flex; gap: 8px; flex-wrap: wrap; }
+      .judge-opts .opt { flex: 1 1 140px; align-items: center; }
+      .judge-opts .opt input { margin-top: 0; }
+
+      .explain {
+        display: none; margin-top: 10px; font-size: 14.5px;
+        border-left: 3px solid var(--accent); background: var(--accent-soft);
+        padding: 8px 12px;
+      }
+      .explain.show { display: block; }
+      .explain .verdict { font-weight: 700; }
+      .explain .verdict.ok { color: var(--green); }
+      .explain .verdict.no { color: var(--red); }
+
+      .fill-line { font-weight: 600; }
+      .blank {
+        display: inline-block; width: 7.5em; max-width: 40vw;
+        border: none; border-bottom: 2px solid var(--line-strong);
+        background: transparent; color: var(--ink);
+        font: inherit; font-weight: 600; text-align: center;
+        padding: 2px 4px; margin: 0 2px; min-height: 36px;
+        border-radius: 0;
+      }
+      .blank:focus { outline: none; border-bottom-color: var(--accent); background: var(--accent-soft); }
+      .blank.ok { border-bottom-color: var(--green); color: var(--green); }
+      .blank.no { border-bottom-color: var(--red); color: var(--red); }
+      .blank.wide { width: 11em; }
+
+      textarea.answer-box {
+        width: 100%; min-height: 92px; resize: vertical;
+        border: 1px solid var(--line); border-radius: 6px;
+        background:
+          repeating-linear-gradient(to bottom, transparent 0, transparent 30px, var(--line) 30px, var(--line) 31px),
+          var(--input-bg);
+        color: var(--ink); font: inherit; line-height: 31px;
+        padding: 4px 12px;
+      }
+      textarea.answer-box:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+      .reveal-btn, .rate-btn, .check-btn {
+        font: inherit; cursor: pointer; border-radius: 6px;
+        border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink);
+        min-height: 40px; padding: 8px 14px; font-size: 14.5px;
+      }
+      .fill-check-btn {
+        font: inherit; cursor: pointer; border-radius: 6px;
+        border: 1px solid var(--accent); background: var(--accent); color: #fff;
+        min-height: 40px; padding: 8px 16px; font-size: 14.5px; font-weight: 700; margin-top: 10px;
+      }
+      @media (prefers-color-scheme: dark) { .fill-check-btn { color: #0e1319; } }
+      .fill-check-btn:disabled { opacity: .55; cursor: default; }
+      .q.is-done .q-text::after, .q.is-done .fill-line::after {
+        content: " ✓ 本题已判"; color: var(--green); font-size: 13px; font-weight: 700;
+      }
+      .reveal-btn { color: var(--accent); border-color: var(--accent); margin-top: 10px; }
+      .reveal-btn:hover, .rate-btn:hover, .check-btn:hover { background: var(--accent-soft); }
+      .ref-answer {
+        display: none; margin-top: 10px; font-size: 15px;
+        border: 1px dashed var(--line-strong); padding: 10px 14px; background: var(--input-bg);
+      }
+      .ref-answer.show { display: block; }
+      .ref-answer .ref-tag { font-weight: 700; color: var(--accent); }
+      .rate-row { display: none; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+      .rate-row.show { display: flex; }
+      .rate-row .rate-label { font-size: 14px; color: var(--ink-soft); width: 100%; }
+      .rate-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+      @media (prefers-color-scheme: dark) { .rate-btn[aria-pressed="true"] { color: #0e1319; } }
+
+      .fig-wrap {
+        border: 1px solid var(--line); background: var(--input-bg);
+        padding: 14px; margin: 10px 0; overflow: hidden;
+      }
+      .fig-wrap svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+      .fig-cap { text-align: center; color: var(--ink-soft); font-size: 13.5px; margin-top: 8px; }
+      .view-label { font-size: 13px; fill: var(--ink-soft); }
+      .draw-line { stroke: var(--ink); stroke-width: 2.2; fill: none; }
+      .draw-thin { stroke: var(--ink); stroke-width: 1.4; fill: none; }
+      .draw-hidden { stroke: var(--ink); stroke-width: 1.4; fill: none; stroke-dasharray: 7 5; }
+      .draw-center { stroke: var(--ink-soft); stroke-width: 1; fill: none; stroke-dasharray: 14 4 3 4; }
+      .draw-proj { stroke: var(--line-strong); stroke-width: 1; fill: none; stroke-dasharray: 4 4; opacity: .7; }
+      .draw-box { stroke: var(--line-strong); stroke-width: 1.4; fill: none; stroke-dasharray: 6 5; }
+      .hatch-line { stroke: var(--ink); stroke-width: 1; }
+
+      .check-list { display: grid; gap: 8px; margin-top: 10px; }
+      .check-btn {
+        text-align: left; display: flex; gap: 10px; align-items: flex-start; line-height: 1.55;
+      }
+      .check-btn .box {
+        flex: none; width: 20px; height: 20px; margin-top: 3px;
+        border: 1.5px solid var(--line-strong); border-radius: 4px; position: relative;
+      }
+      .check-btn[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); }
+      .check-btn[aria-pressed="true"] .box { background: var(--green); border-color: var(--green); }
+      .check-btn[aria-pressed="true"] .box::after {
+        content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px;
+        border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(42deg);
+      }
+      .self-zone { display: none; }
+      .self-zone.show { display: block; }
+      .self-zone .self-title { font-weight: 700; margin: 14px 0 4px; }
+      .self-zone .self-hint { color: var(--ink-soft); font-size: 14px; margin: 0 0 6px; }
+
+      .status-line {
+        margin: 14px 0 0; font-size: 14px; color: var(--ink-soft);
+        display: flex; gap: 18px; flex-wrap: wrap;
+      }
+      .status-line b { color: var(--ink); font-variant-numeric: tabular-nums; }
+      .bar {
+        max-width: 880px; margin: 22px auto 0;
+        background: var(--paper); border: 1.5px solid var(--line-strong); border-radius: 8px;
+        padding: 14px 16px;
+      }
+      .bar-inner {
+        display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      }
+      .bar .stat { font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
+      .bar .stat b { color: var(--ink); font-variant-numeric: tabular-nums; }
+      .bar .total { display: none; font-size: 15px; }
+      .bar .total.show { display: block; }
+      .bar .total b { color: var(--red); font-size: 22px; }
+      .submit-btn {
+        margin-left: auto; font: inherit; font-weight: 700; cursor: pointer;
+        background: var(--accent); color: #fff; border: none; border-radius: 6px;
+        min-height: 46px; padding: 10px 26px; font-size: 16px; letter-spacing: .08em;
+      }
+      @media (prefers-color-scheme: dark) { .submit-btn { color: #0e1319; } }
+      .reset-btn {
+        display: none; font: inherit; cursor: pointer; background: var(--paper); color: var(--ink);
+        border: 1px solid var(--line-strong); border-radius: 6px; min-height: 46px; padding: 10px 18px;
+      }
+      .reset-btn.show { display: block; }
+
+      .result-box {
+        display: none; margin-top: 30px; border: 2px solid var(--red);
+        padding: 16px 18px; background: var(--red-soft);
+      }
+      .result-box.show { display: block; }
+      .result-box h3 { margin: 0 0 8px; color: var(--red); font-size: 19px; }
+      .result-box table { border-collapse: collapse; font-size: 15px; }
+      .result-box td { padding: 2px 14px 2px 0; }
+      .result-box .grand { font-size: 17px; font-weight: 700; }
+      .result-box .grand b { color: var(--red); font-size: 24px; }
+      .result-box p { margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); }
+
+      @media print {
+        body { padding: 0; background: #fff; }
+        .bar, .reveal-btn { display: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="sheet">
+      <header class="paper-head">
+        <h1>工程制图模拟试卷</h1>
+        <div class="meta">满分 100 分 · 建议用时 120 分钟 · 闭卷 · 作图题在纸上作答</div>
+        <table class="info-table">
+          <tr>
+            <th>姓名</th><td></td>
+            <th>班级</th><td></td>
+          </tr>
+          <tr>
+            <th>学号</th><td></td>
+            <th>得分</th><td class="score-cell" id="headScore">—</td>
+          </tr>
+        </table>
+      </header>
+
+      <div class="notice">
+        <p><strong>作图工具提醒：</strong>第五大题为作图题，请提前备好铅笔、橡皮、直尺、三角板、圆规，在纸上作图；画完点开参考图，对照自查清单逐项打勾自评。</p>
+      </div>
+
+      <p class="status-line"><span>用时 <b class="js-timer">00:00</b></span><span>已答 <b class="js-progress">0 / 32</b></span><span>已得分 <b class="js-live-score">0</b> 分</span><span>答一题出一题答案：选择、判断选完立即判；填空填完点「检查本题」立即判。</span></p>
+
+      <!-- ============ 一、选择题 ============ -->
+      <section id="sec-choice">
+        <div class="sec-head">
+          <h2>一、选择题</h2>
+          <span class="sec-score" data-sec-score="choice"></span>
+        </div>
+        <p class="sec-note">每题 3 分，共 24 分。每题只有一个正确答案 —— 选完这一题，马上显示对错、正确答案和解析。</p>
+        <div id="choiceList"></div>
+      </section>
+
+      <!-- ============ 二、判断题 ============ -->
+      <section id="sec-judge">
+        <div class="sec-head">
+          <h2>二、判断题</h2>
+          <span class="sec-score" data-sec-score="judge"></span>
+        </div>
+        <p class="sec-note">每题 2 分，共 16 分。说法正确的选「对」，错误的选「错」 —— 选完立即判对错并给出解析。</p>
+        <div id="judgeList"></div>
+      </section>
+
+      <!-- ============ 三、填空题 ============ -->
+      <section id="sec-fill">
+        <div class="sec-head">
+          <h2>三、填空题</h2>
+          <span class="sec-score" data-sec-score="fill"></span>
+        </div>
+        <p class="sec-note">每空 2 分，共 20 分。把这一题的空都填好，点该题下方的「检查本题」—— 马上显示对错和正确答案。数字直接填数值即可。</p>
+        <div id="fillList"></div>
+      </section>
+
+      <!-- ============ 四、名词解释 ============ -->
+      <section id="sec-term">
+        <div class="sec-head">
+          <h2>四、名词解释</h2>
+          <span class="sec-score" data-sec-score="term"></span>
+        </div>
+        <p class="sec-note">每题 5 分，共 20 分。先写下你的解释，再点开这一题的参考答案对照、马上自评 —— 一题一结，不用等交卷。</p>
+        <div id="termList"></div>
+      </section>
+
+      <!-- ============ 五、作图题 ============ -->
+      <section id="sec-draw">
+        <div class="sec-head">
+          <h2>五、作图题</h2>
+          <span class="sec-score" data-sec-score="draw"></span>
+        </div>
+        <p class="sec-note">每题 10 分，共 20 分。在纸上作完这一题，就点开这一题的参考图，逐项核对自查清单、马上自评。</p>
+
+        <div class="q" data-draw="d1">
+          <p class="q-text"><span class="qno">1.</span>根据所给主视图和俯视图，补画台阶块的左视图。<span class="pts">（10 分）</span></p>
+          <div class="fig-wrap">
+            <svg viewBox="0 0 360 200" role="img" aria-label="台阶块的主视图和俯视图，左视图待补画">
+              <!-- 投影连线 -->
+              <line class="draw-proj" x1="20" y1="10" x2="196" y2="10"/>
+              <line class="draw-proj" x1="20" y1="70" x2="196" y2="70"/>
+              <line class="draw-proj" x1="20" y1="70" x2="20" y2="104"/>
+              <line class="draw-proj" x1="140" y1="70" x2="140" y2="104"/>
+              <!-- 主视图：台阶块轮廓 -->
+              <path class="draw-line" d="M20,70 L20,10 L92,10 L92,34 L140,34 L140,70 Z"/>
+              <!-- 俯视图 -->
+              <rect class="draw-line" x="20" y="104" width="120" height="80"/>
+              <line class="draw-thin" x1="92" y1="104" x2="92" y2="184"/>
+              <!-- 左视图待画框 -->
+              <rect class="draw-box" x="196" y="10" width="80" height="60"/>
+              <text class="view-label" x="30" y="88">主视图</text>
+              <text class="view-label" x="30" y="198">俯视图</text>
+              <text class="view-label" x="206" y="88">左视图（待补）</text>
+            </svg>
+            <div class="fig-cap">台阶块：总长 60、总宽 40、总高 30；台阶面高 18，台阶分界距左端 36（图中按比例绘制）</div>
+          </div>
+          <button type="button" class="reveal-btn" data-reveal="d1">查看参考图</button>
+          <div class="self-zone" id="self-d1">
+            <div class="fig-wrap">
+              <svg viewBox="0 0 360 200" role="img" aria-label="台阶块三视图参考答案">
+                <line class="draw-proj" x1="20" y1="10" x2="196" y2="10"/>
+                <line class="draw-proj" x1="20" y1="70" x2="196" y2="70"/>
+                <line class="draw-proj" x1="20" y1="70" x2="20" y2="104"/>
+                <line class="draw-proj" x1="140" y1="70" x2="140" y2="104"/>
+                <path class="draw-line" d="M20,70 L20,10 L92,10 L92,34 L140,34 L140,70 Z"/>
+                <rect class="draw-line" x="20" y="104" width="120" height="80"/>
+                <line class="draw-thin" x1="92" y1="104" x2="92" y2="184"/>
+                <!-- 左视图答案 -->
+                <rect class="draw-line" x="196" y="10" width="80" height="60"/>
+                <line class="draw-line" x1="196" y1="34" x2="276" y2="34"/>
+                <text class="view-label" x="30" y="88">主视图</text>
+                <text class="view-label" x="30" y="198">俯视图</text>
+                <text class="view-label" x="216" y="88">左视图</text>
+              </svg>
+              <div class="fig-cap">参考答案：左视图为 40×30 的矩形，在距底面 18 高度处有一条贯通的粗实线（台阶面交线）</div>
+            </div>
+            <p class="self-title">自查清单（每项 2.5 分，做到了就点亮）</p>
+            <div class="check-list" data-checks="d1"></div>
+          </div>
+        </div>
+
+        <div class="q" data-draw="d2">
+          <p class="q-text"><span class="qno">2.</span>平板中央有一 Ø20 的圆柱通孔。剖切平面通过孔的轴线，将主视图改画为全剖视图。<span class="pts">（10 分）</span></p>
+          <div class="fig-wrap">
+            <svg viewBox="0 0 220 130" role="img" aria-label="带通孔平板的主视图，孔以虚线表示">
+              <line class="draw-center" x1="20" y1="61" x2="200" y2="61"/>
+              <rect class="draw-line" x="50" y="25" width="120" height="72"/>
+              <line class="draw-hidden" x1="90" y1="25" x2="90" y2="97"/>
+              <line class="draw-hidden" x1="130" y1="25" x2="130" y2="97"/>
+              <text class="view-label" x="110" y="118" text-anchor="middle">主视图（孔为虚线）</text>
+            </svg>
+            <div class="fig-cap">平板 60×36，孔 Ø20 位于正中（图中按比例绘制）</div>
+          </div>
+          <button type="button" class="reveal-btn" data-reveal="d2">查看参考图</button>
+          <div class="self-zone" id="self-d2">
+            <div class="fig-wrap">
+              <svg viewBox="0 0 220 130" role="img" aria-label="带通孔平板全剖视图参考答案">
+                <defs>
+                  <pattern id="hatchPat" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                    <line class="hatch-line" x1="0" y1="0" x2="0" y2="7"/>
+                  </pattern>
+                </defs>
+                <line class="draw-center" x1="20" y1="61" x2="200" y2="61"/>
+                <rect x="50" y="25" width="40" height="72" fill="url(#hatchPat)"/>
+                <rect x="130" y="25" width="40" height="72" fill="url(#hatchPat)"/>
+                <rect class="draw-line" x="50" y="25" width="120" height="72"/>
+                <line class="draw-line" x1="90" y1="25" x2="90" y2="97"/>
+                <line class="draw-line" x1="130" y1="25" x2="130" y2="97"/>
+                <text class="view-label" x="110" y="118" text-anchor="middle">全剖视图（参考答案）</text>
+              </svg>
+              <div class="fig-cap">参考答案：孔的虚线改画粗实线；被剖到的实体部分画 45° 剖面线，孔洞处不画剖面线</div>
+            </div>
+            <p class="self-title">自查清单（每项 2.5 分，做到了就点亮）</p>
+            <div class="check-list" data-checks="d2"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="result-box" id="resultBox">
+        <h3>成绩单（每答一题实时累计）</h3>
+        <table>
+          <tr><td>一、选择题</td><td><b id="r-choice">—</b> / 24</td></tr>
+          <tr><td>二、判断题</td><td><b id="r-judge">—</b> / 16</td></tr>
+          <tr><td>三、填空题</td><td><b id="r-fill">—</b> / 20</td></tr>
+          <tr><td>四、名词解释（自评）</td><td><b id="r-term">—</b> / 20</td></tr>
+          <tr><td>五、作图题（自评）</td><td><b id="r-draw">—</b> / 20</td></tr>
+          <tr class="grand"><td>总分</td><td><b id="r-total">—</b> / 100</td></tr>
+        </table>
+        <p id="resultHint">每答一题就判一题，上面的分数是到目前为止的累计得分。名词解释和作图题按你的自评计分；调整自评后总分会跟着变。想再练一遍，点下方「重新作答」。</p>
+      </div>
+    </main>
+
+    <div class="bar">
+      <div class="bar-inner">
+        <span class="stat">用时 <b class="js-timer">00:00</b></span>
+        <span class="stat">已答 <b class="js-progress">0 / 32</b></span>
+        <span class="stat total show" id="barTotal">已得分 <b>0</b> / 100</span>
+        <button type="button" class="reset-btn show" id="resetBtn">重新作答</button>
+        <button type="button" class="submit-btn" id="submitBtn">查看成绩单</button>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ---------- 题库 ---------- */
+      var CHOICES = [
+        { q: "绘图针管笔粗、中、细三档的线宽依次是（　）",
+          opts: ["1.4 mm、1.0 mm、0.7 mm", "0.9 mm、0.6 mm、0.3 mm", "0.7 mm、0.5 mm、0.25 mm", "1.0 mm、0.7 mm、0.35 mm"],
+          ans: 1, why: "针管笔三档线宽：粗 0.9、中 0.6、细 0.3 mm。" },
+        { q: "图线宽度 b 的系列中，图线宽度最小不得小于（　）",
+          opts: ["0.05 mm", "0.1 mm", "0.13 mm", "0.18 mm"],
+          ans: 1, why: "图线宽度系列为 1.4、1.0、0.7、0.5、0.35、0.25、0.18、0.13 mm，且最小不小于 0.1 mm。" },
+        { q: "标注尺寸时，尺寸界线一端离开轮廓线的距离不小于（　）",
+          opts: ["1 mm", "2 mm", "3 mm", "5 mm"],
+          ans: 1, why: "尺寸界线一端离开轮廓线不小于 2 mm，另一端超出尺寸线 2～3 mm。" },
+        { q: "零点标高应注写为（　）",
+          opts: ["0.000", "+0.000", "±0.000", "0.00"],
+          ans: 2, why: "标高以米为单位、注至小数点后三位，零点标高写成 ±0.000。" },
+        { q: "定位轴线编号中，不得使用的字母是（　）",
+          opts: ["I、O、Z", "I、O、X", "O、Z、Q", "I、Z、Q"],
+          ans: 0, why: "竖向编号用拉丁字母自下而上编写，但 I、O、Z 三个字母不得使用，以免与数字混淆。" },
+        { q: "室内给排水图中，给水管与排水管的线型分别是（　）",
+          opts: ["均为中粗实线", "给水管中粗虚线、排水管中粗实线", "给水管中粗实线、排水管中粗虚线", "均为中粗虚线"],
+          ans: 2, why: "室内给水管用中粗实线，排水管用中粗虚线。" },
+        { q: "剖面图中，剖切位置线宜长（　）",
+          opts: ["4～6 mm", "6～10 mm", "10～15 mm", "2～3 mm"],
+          ans: 1, why: "剖切位置线宜长 6～10 mm；投射方向线宜长 4～6 mm，且短于剖切位置线。" },
+        { q: "台阶块的主、俯视图如第五大题第 1 题所示，其左视图正确的是（　）",
+          opts: [], ans: 0, svg: true,
+          why: "左视图宽 40（与俯视图宽相等）、高 30（与主视图高平齐）；台阶面在距底 18 高度处形成一条可见交线，应画粗实线贯通。" }
+      ];
+
+      var JUDGES = [
+        { q: "三视图的投影规律是「长对正、高平齐、宽相等」。", ans: true, why: "正确，这是三视图的基本投影规律。" },
+        { q: "半剖视图中，视图与剖面图之间的分界线应画成粗实线。", ans: false, why: "错误。分界线是物体的对称线，应画细点画线，不能画成实线。" },
+        { q: "尺寸界线另一端应超出尺寸线 2～3 mm。", ans: true, why: "正确。尺寸界线一端离开轮廓线不小于 2 mm，另一端超出尺寸线 2～3 mm。" },
+        { q: "定位轴线横向编号用阿拉伯数字，从右向左依次编写。", ans: false, why: "错误。横向编号应从左向右依次编写；竖向用字母从下向上。" },
+        { q: "标高以米为单位，注至小数点后三位。", ans: true, why: "正确，如 ±0.000、3.600。" },
+        { q: "附加轴线编号 1/2 表示 2 号轴线之前附加的第一根轴线。", ans: false, why: "错误。1/2 表示 2 号轴线之后附加的第一根轴线。" },
+        { q: "室内排水管在图中用中粗虚线绘制。", ans: true, why: "正确。给水管用中粗实线，排水管用中粗虚线。" },
+        { q: "无缝钢管的管径用公称直径 DN 标注。", ans: false, why: "错误。DN 用于水煤气管、铸铁管；无缝钢管、焊接钢管用「D×壁厚」标注，如 D108×4。" }
+      ];
+
+      /* 填空：parts 里 null 表示一个空；accept 为可接受答案（判分时统一归一化） */
+      var FILLS = [
+        { parts: ["三视图的投影规律：主、俯视图", null, "，主、左视图", null, "，俯、左视图", null, "。"],
+          accept: [["长对正"], ["高平齐"], ["宽相等"]],
+          answer: "长对正、高平齐、宽相等" },
+        { parts: ["剖面图常用的有全剖、", null, "、", null, "、局部剖、旋转剖和展开剖六种。"],
+          accept: [["半剖", "半剖视图"], ["阶梯剖", "阶梯剖视图"]],
+          pairSwap: true,
+          answer: "半剖、阶梯剖" },
+        { parts: ["平行投影的五条基本性质是：显实性、积聚性、类似性、平行性、", null, "。"],
+          accept: [["从属性与定比性", "从属性和定比性", "从属性、定比性", "从属性及定比性"]],
+          wide: true,
+          answer: "从属性与定比性" },
+        { parts: ["平行尺寸线之间的间距宜为 7～10 mm；尺寸界线另一端超出尺寸线", null, "mm。"],
+          accept: [["2~3", "2-3", "2～3"]],
+          answer: "2～3" },
+        { parts: ["图框对中标志的线宽为", null, "mm，长度约", null, "mm。"],
+          accept: [["0.35"], ["5"]],
+          answer: "0.35、5" },
+        { parts: ["一跑楼梯共有 12 个踏步（级），则它的踏面数为", null, "。"],
+          accept: [["11"]],
+          answer: "11（踏面数＝踏步数－1）" }
+      ];
+
+      var TERMS = [
+        { name: "积聚性",
+          ref: "平行投影的基本性质之一：当直线或平面与投影方向平行（即垂直于投影面）时，它的投影积聚成一点或一条直线，这种性质称为积聚性。" },
+        { name: "半剖视图",
+          ref: "当物体具有对称平面时，以对称线（细点画线）为分界，一半画成剖面图、另一半画成视图，这种组合的图形称为半剖视图。对称线竖直时剖面画在右边，水平时画在下边。" },
+        { name: "定位轴线",
+          ref: "建筑施工图中用来确定建筑物主要结构、构件位置的基准线，是施工定位和放线的重要依据。横向编号用阿拉伯数字从左向右，竖向用拉丁字母从下向上（I、O、Z 不用）。" },
+        { name: "标高",
+          ref: "标注建筑物各部位高度的尺寸。标高以米为单位，注至小数点后三位；零点标高注写为 ±0.000。" }
+      ];
+
+      var DRAW_CHECKS = {
+        d1: [
+          "左视图的宽与俯视图相等（宽相等，40）",
+          "左视图的高与主视图平齐（高 30）",
+          "台阶面交线位置正确：在距底面 18 高度处，横贯整个宽度",
+          "交线和轮廓线都画粗实线，没有多余或漏画的线"
+        ],
+        d2: [
+          "孔的轮廓由虚线改画成粗实线",
+          "被剖到的实体部分画了 45° 剖面线（细实线、间距均匀）",
+          "剖面线没有画进孔洞区域",
+          "中心线保留，图名或剖切标注完整"
+        ]
+      };
+
+      /* 左视图选项小图（选择题第 8 题） */
+      function miniView(kind) {
+        var line = "";
+        if (kind === "A") line = '<line x1="6" y1="19" x2="58" y2="19" stroke="var(--ink)" stroke-width="2.4"/>';
+        if (kind === "B") line = '<line x1="6" y1="19" x2="58" y2="19" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/>';
+        if (kind === "C") line = '<line x1="6" y1="32" x2="58" y2="32" stroke="var(--ink)" stroke-width="2.4"/>';
+        if (kind === "D") line = '<line x1="32" y1="6" x2="32" y2="42" stroke="var(--ink)" stroke-width="2.4"/>';
+        return '<svg viewBox="0 0 64 48" width="96" height="72" aria-hidden="true">' +
+          '<rect x="6" y="6" width="52" height="36" fill="none" stroke="var(--ink)" stroke-width="2.4"/>' + line + "</svg>";
+      }
+
+      /* ---------- 渲染 ---------- */
+      var $ = function (sel) { return document.querySelector(sel); };
+
+      function renderChoices() {
+        var html = "";
+        CHOICES.forEach(function (item, i) {
+          html += '<div class="q" data-choice="' + i + '">';
+          html += '<p class="q-text"><span class="qno">' + (i + 1) + '.</span>' + item.q + '<span class="pts">（3 分）</span></p>';
+          html += '<div class="options' + (item.svg ? " two-col" : "") + '">';
+          var letters = ["A", "B", "C", "D"];
+          if (item.svg) {
+            ["A", "B", "C", "D"].forEach(function (k, j) {
+              html += '<label class="opt"><input type="radio" name="choice' + i + '" value="' + j + '" aria-label="左视图选项 ' + k + '">' +
+                '<span class="letter">' + k + '</span>' + miniView(k) + "</label>";
+            });
+          } else {
+            item.opts.forEach(function (op, j) {
+              html += '<label class="opt"><input type="radio" name="choice' + i + '" value="' + j + '" aria-label="' + letters[j] + " " + op + '">' +
+                '<span class="letter">' + letters[j] + '</span><span>' + op + "</span></label>";
+            });
+          }
+          html += "</div>";
+          html += '<div class="explain" data-explain></div>';
+          html += "</div>";
+        });
+        $("#choiceList").innerHTML = html;
+      }
+
+      function renderJudges() {
+        var html = "";
+        JUDGES.forEach(function (item, i) {
+          html += '<div class="q" data-judge="' + i + '">';
+          html += '<p class="q-text"><span class="qno">' + (i + 1) + '.</span>' + item.q + '<span class="pts">（2 分）</span></p>';
+          html += '<div class="judge-opts">' +
+            '<label class="opt"><input type="radio" name="judge' + i + '" value="true" aria-label="第' + (i + 1) + '题 对"><span>√　对</span></label>' +
+            '<label class="opt"><input type="radio" name="judge' + i + '" value="false" aria-label="第' + (i + 1) + '题 错"><span>×　错</span></label>' +
+            "</div>";
+          html += '<div class="explain" data-explain></div>';
+          html += "</div>";
+        });
+        $("#judgeList").innerHTML = html;
+      }
+
+      var blankSeq = 0;
+      function renderFills() {
+        var html = "";
+        FILLS.forEach(function (item, i) {
+          html += '<div class="q" data-fill="' + i + '">';
+          html += '<p class="fill-line"><span class="qno" style="color:var(--accent)">' + (i + 1) + ".</span>";
+          item.parts.forEach(function (p) {
+            if (p === null) {
+              html += '<input class="blank' + (item.wide ? " wide" : "") + '" type="text" data-blank="' + (blankSeq++) +
+                '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="填空">';
+            } else {
+              html += p;
+            }
+          });
+          html += "</p>";
+          html += '<button type="button" class="fill-check-btn" data-fill-check="' + i + '">检查本题 · 看答案</button>';
+          html += '<div class="explain" data-explain></div>';
+          html += "</div>";
+        });
+        $("#fillList").innerHTML = html;
+      }
+
+      function renderTerms() {
+        var html = "";
+        TERMS.forEach(function (item, i) {
+          html += '<div class="q" data-term="' + i + '">';
+          html += '<p class="q-text"><span class="qno">' + (i + 1) + '.</span>' + item.name + '<span class="pts">（5 分）</span></p>';
+          html += '<textarea class="answer-box" placeholder="写下你的解释……" aria-label="' + item.name + ' 的解释"></textarea>';
+          html += '<button type="button" class="reveal-btn" data-term-reveal="' + i + '">查看参考答案</button>';
+          html += '<div class="ref-answer" id="term-ref-' + i + '"><span class="ref-tag">参考答案：</span>' + item.ref + "</div>";
+          html += '<div class="rate-row" id="term-rate-' + i + '"><span class="rate-label">对照参考答案，给自己评一下：</span>' +
+            '<button type="button" class="rate-btn" data-rate="5">答对了（5 分）</button>' +
+            '<button type="button" class="rate-btn" data-rate="2">答对一半（2 分）</button>' +
+            '<button type="button" class="rate-btn" data-rate="0">没答对（0 分）</button></div>';
+          html += "</div>";
+        });
+        $("#termList").innerHTML = html;
+      }
+
+      function renderChecks() {
+        Object.keys(DRAW_CHECKS).forEach(function (key) {
+          var box = document.querySelector('[data-checks="' + key + '"]');
+          var html = "";
+          DRAW_CHECKS[key].forEach(function (text) {
+            html += '<button type="button" class="check-btn" aria-pressed="false" data-draw-key="' + key + '">' +
+              '<span class="box"></span><span>' + text + "</span></button>";
+          });
+          box.innerHTML = html;
+        });
+      }
+
+      renderChoices(); renderJudges(); renderFills(); renderTerms(); renderChecks();
+
+      /* ---------- 状态：逐题即时判分 ---------- */
+      var choiceScores = CHOICES.map(function () { return null; });
+      var judgeScores = JUDGES.map(function () { return null; });
+      var fillScores = FILLS.map(function () { return null; });
+      var objective = { choice: 0, judge: 0, fill: 0 };
+      function syncObjective() {
+        objective.choice = choiceScores.reduce(function (s, v) { return s + (v || 0); }, 0);
+        objective.judge = judgeScores.reduce(function (s, v) { return s + (v || 0); }, 0);
+        objective.fill = fillScores.reduce(function (s, v) { return s + (v || 0); }, 0);
+      }
+      var termScores = [null, null, null, null];
+      var drawState = { d1: {}, d2: {} };
+
+      function termTotal() {
+        return termScores.reduce(function (s, v) { return s + (v || 0); }, 0);
+      }
+      function drawTotal() {
+        var t = 0;
+        Object.keys(drawState).forEach(function (k) {
+          Object.keys(drawState[k]).forEach(function (idx) { if (drawState[k][idx]) t += 2.5; });
+        });
+        return t;
+      }
+      function grandTotal() { return objective.choice + objective.judge + objective.fill + termTotal() + drawTotal(); }
+
+      /* ---------- 进度 ---------- */
+      function answeredCount() {
+        var n = 0;
+        CHOICES.forEach(function (_, i) { if (document.querySelector('input[name="choice' + i + '"]:checked')) n++; });
+        JUDGES.forEach(function (_, i) { if (document.querySelector('input[name="judge' + i + '"]:checked')) n++; });
+        document.querySelectorAll(".blank").forEach(function (el) { if (el.value.trim()) n++; });
+        termScores.forEach(function (v) { if (v !== null) n++; });
+        ["d1", "d2"].forEach(function (k) {
+          var any = Object.keys(drawState[k]).some(function (idx) { return drawState[k][idx]; });
+          if (any) n++;
+        });
+        return n;
+      }
+      function refreshProgress() {
+        var t = answeredCount() + " / 32";
+        document.querySelectorAll(".js-progress").forEach(function (el) { el.textContent = t; });
+      }
+
+      function refreshTotals() {
+        syncObjective();
+        document.querySelectorAll(".js-live-score").forEach(function (el) { el.textContent = grandTotal(); });
+        $("#r-choice").textContent = objective.choice;
+        $("#r-judge").textContent = objective.judge;
+        $("#r-fill").textContent = objective.fill;
+        $("#r-term").textContent = termTotal();
+        $("#r-draw").textContent = drawTotal();
+        $("#r-total").textContent = grandTotal();
+        $("#headScore").textContent = grandTotal() + " 分";
+        $("#barTotal").innerHTML = "已得分 <b>" + grandTotal() + "</b> / 100";
+        setSecScore("choice", objective.choice, 24);
+        setSecScore("judge", objective.judge, 16);
+        setSecScore("fill", objective.fill, 20);
+        setSecScore("term", termTotal(), 20);
+        setSecScore("draw", drawTotal(), 20);
+      }
+      function setSecScore(key, got, full) {
+        var el = document.querySelector('[data-sec-score="' + key + '"]');
+        if (el) el.innerHTML = "得分 <b>" + got + "</b> / " + full;
+      }
+
+      /* ---------- 判分 ---------- */
+      function normalize(s) {
+        return (s || "")
+          .replace(/\s+/g, "")
+          .replace(/[～~－—–]/g, "-")
+          .replace(/毫米/g, "mm")
+          .replace(/(mm|个)$/i, "")
+          .toLowerCase();
+      }
+      function blankCorrect(val, acceptList) {
+        var v = normalize(val);
+        if (!v) return false;
+        return acceptList.some(function (a) { return normalize(a) === v; });
+      }
+
+      /* 选完一道选择题，立刻判这一道 */
+      function gradeChoice(i) {
+        if (choiceScores[i] !== null) return;
+        var item = CHOICES[i];
+        var box = document.querySelector('[data-choice="' + i + '"]');
+        var picked = box.querySelector('input[name="choice' + i + '"]:checked');
+        if (!picked) return;
+        var ok = parseInt(picked.value, 10) === item.ans;
+        choiceScores[i] = ok ? 3 : 0;
+        box.classList.add("is-done");
+        box.querySelectorAll(".opt").forEach(function (lb, j) {
+          var input = lb.querySelector("input");
+          if (j === item.ans && parseInt(picked.value, 10) === j) lb.classList.add("is-correct");
+          else if (parseInt(picked.value, 10) === j) lb.classList.add("is-wrong");
+          else if (j === item.ans) lb.classList.add("is-missed");
+          input.disabled = true;
+        });
+        var ex = box.querySelector("[data-explain]");
+        ex.innerHTML = '<span class="verdict ' + (ok ? "ok" : "no") + '">' + (ok ? "✓ 答对了 +3 分。" : "✗ 答错了。") +
+          "</span>正确答案：" + "ABCD"[item.ans] + "。" + item.why;
+        ex.classList.add("show");
+        refreshProgress(); refreshTotals();
+      }
+
+      /* 选完一道判断题，立刻判这一道 */
+      function gradeJudge(i) {
+        if (judgeScores[i] !== null) return;
+        var item = JUDGES[i];
+        var box = document.querySelector('[data-judge="' + i + '"]');
+        var picked = box.querySelector('input[name="judge' + i + '"]:checked');
+        if (!picked) return;
+        var ok = picked.value === String(item.ans);
+        judgeScores[i] = ok ? 2 : 0;
+        box.classList.add("is-done");
+        box.querySelectorAll(".opt").forEach(function (lb) {
+          var input = lb.querySelector("input");
+          var isAns = input.value === String(item.ans);
+          if (input === picked) lb.classList.add(ok ? "is-correct" : "is-wrong");
+          else if (isAns) lb.classList.add("is-missed");
+          input.disabled = true;
+        });
+        var ex = box.querySelector("[data-explain]");
+        ex.innerHTML = '<span class="verdict ' + (ok ? "ok" : "no") + '">' + (ok ? "✓ 答对了 +2 分。" : "✗ 答错了。") + "</span>" + item.why;
+        ex.classList.add("show");
+        refreshProgress(); refreshTotals();
+      }
+
+      /* 填完一道填空题、点检查，立刻判这一道 */
+      function gradeFill(i) {
+        if (fillScores[i] !== null) return;
+        var item = FILLS[i];
+        var box = document.querySelector('[data-fill="' + i + '"]');
+        var inputs = box.querySelectorAll(".blank");
+        var results = [];
+        inputs.forEach(function (inp, b) { results.push(blankCorrect(inp.value, item.accept[b])); });
+        if (item.pairSwap && results.length === 2 && !(results[0] && results[1])) {
+          var v0 = normalize(inputs[0].value), v1 = normalize(inputs[1].value);
+          var set = [normalize("半剖"), normalize("阶梯剖")];
+          if (v0 && v1 && v0 !== v1 && set.indexOf(v0) >= 0 && set.indexOf(v1) >= 0) results = [true, true];
+        }
+        var got = 0;
+        inputs.forEach(function (inp, b) {
+          inp.classList.toggle("ok", results[b]);
+          inp.classList.toggle("no", !results[b]);
+          inp.disabled = true;
+          if (results[b]) got += 2;
+        });
+        fillScores[i] = got;
+        box.classList.add("is-done");
+        var btn = box.querySelector("[data-fill-check]");
+        if (btn) { btn.disabled = true; btn.textContent = "本题已判 · " + got + " 分"; }
+        var allOk = results.every(Boolean);
+        var ex = box.querySelector("[data-explain]");
+        ex.innerHTML = '<span class="verdict ' + (allOk ? "ok" : "no") + '">' +
+          (allOk ? "✓ 全对，本题 +" + got + " 分。" : "本题得 " + got + " 分。正确答案：") + "</span>" +
+          (allOk ? " " + item.answer : item.answer);
+        ex.classList.add("show");
+        refreshProgress(); refreshTotals();
+      }
+
+      /* ---------- 交互：答一题判一题 ---------- */
+      document.addEventListener("change", function (e) {
+        if (e.target.matches('input[name^="choice"]')) {
+          gradeChoice(parseInt(e.target.name.replace("choice", ""), 10));
+        } else if (e.target.matches('input[name^="judge"]')) {
+          gradeJudge(parseInt(e.target.name.replace("judge", ""), 10));
+        } else if (e.target.matches(".blank")) {
+          refreshProgress();
+        }
+      });
+      document.addEventListener("input", function (e) {
+        if (e.target.matches(".blank")) refreshProgress();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && e.target.matches(".blank")) {
+          e.preventDefault();
+          var q = e.target.closest("[data-fill]");
+          if (q) gradeFill(parseInt(q.getAttribute("data-fill"), 10));
+        }
+      });
+      document.querySelectorAll("[data-fill-check]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          gradeFill(parseInt(btn.getAttribute("data-fill-check"), 10));
+        });
+      });
+
+      document.querySelectorAll("[data-term-reveal]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var i = btn.getAttribute("data-term-reveal");
+          document.getElementById("term-ref-" + i).classList.add("show");
+          document.getElementById("term-rate-" + i).classList.add("show");
+          btn.style.display = "none";
+        });
+      });
+
+      document.querySelectorAll(".rate-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var row = btn.closest(".rate-row");
+          var q = btn.closest("[data-term]");
+          var idx = parseInt(q.getAttribute("data-term"), 10);
+          row.querySelectorAll(".rate-btn").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+          btn.setAttribute("aria-pressed", "true");
+          termScores[idx] = parseInt(btn.getAttribute("data-rate"), 10);
+          refreshProgress(); refreshTotals();
+        });
+      });
+
+      document.querySelectorAll("[data-reveal]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var key = btn.getAttribute("data-reveal");
+          document.getElementById("self-" + key).classList.add("show");
+          btn.style.display = "none";
+        });
+      });
+
+      document.querySelectorAll(".check-btn").forEach(function (btn, allIdx) {
+        btn.addEventListener("click", function () {
+          var key = btn.getAttribute("data-draw-key");
+          var siblings = document.querySelectorAll('.check-btn[data-draw-key="' + key + '"]');
+          var idx = Array.prototype.indexOf.call(siblings, btn);
+          var now = btn.getAttribute("aria-pressed") === "true";
+          btn.setAttribute("aria-pressed", String(!now));
+          drawState[key][idx] = !now;
+          refreshProgress(); refreshTotals();
+        });
+      });
+
+      $("#submitBtn").addEventListener("click", function () {
+        refreshTotals();
+        $("#resultBox").classList.add("show");
+        $("#resultBox").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      $("#resetBtn").addEventListener("click", function () { location.reload(); });
+
+      /* ---------- 计时 ---------- */
+      var start = Date.now();
+      var timerId = setInterval(function () {
+        var s = Math.floor((Date.now() - start) / 1000);
+        var mm = String(Math.floor(s / 60)).padStart(2, "0");
+        var ss = String(s % 60).padStart(2, "0");
+        document.querySelectorAll(".js-timer").forEach(function (el) { el.textContent = mm + ":" + ss; });
+      }, 1000);
+
+      refreshProgress();
+      refreshTotals();
+      /* 初始不显示 0 分占位：头部得分在答对第一题前保持 — */
+      if (grandTotal() === 0) $("#headScore").textContent = "—";
+    </script>
+  </body>
+</html>
