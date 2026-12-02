@@ -33,6 +33,7 @@
   .pol-row .pi { font-weight: bold; color: #0f5b8a; font-size: 15px; }
   .pol-row > * { min-width: 0; }
   .pol-row select, .pol-row input { width: 100%; }
+  .fld-label { display: none; font-size: 13px; font-weight: bold; color: #5b6b78; margin-top: 2px; }
   .pol-head { display: grid; grid-template-columns: 150px 1fr 1fr 1.6fr 90px 34px; gap: 8px; padding: 0 8px 4px; font-size: 13px; font-weight: bold; color: #5b6b78; }
   .btn { font-family: inherit; font-size: 15px; padding: 10px 18px; border: none; border-radius: 8px; cursor: pointer; }
   .btn-primary { background: #1a7fbf; color: #fff; }
@@ -53,6 +54,7 @@
   @media (max-width: 720px) {
     .pol-row { grid-template-columns: 1fr; }
     .pol-head { display: none; }
+    .fld-label { display: block; }
     .pol-row .btn-danger { justify-self: end; width: auto; padding: 6px 16px; }
     header h1 { font-size: 21px; }
   }
@@ -218,7 +220,9 @@ function addRow(pol, ci, c0) {
   }).join("");
   row.innerHTML =
     '<select class="p-sel">' + opts + '</select>' +
+    '<label class="fld-label">最大 1 h 地面浓度 Ci（μg/m³）</label>' +
     '<input type="number" class="p-ci" min="0" step="0.01" placeholder="如 37.5" value="' + (ci == null ? "" : ci) + '">' +
+    '<label class="fld-label">1 h 浓度限值 C0i（μg/m³，可改）</label>' +
     '<input type="number" class="p-c0" min="0" step="0.01" placeholder="如 500" value="' + (c0 == null ? "" : c0) + '">' +
     '<span class="basis"></span>' +
     '<span class="pi">—</span>' +
