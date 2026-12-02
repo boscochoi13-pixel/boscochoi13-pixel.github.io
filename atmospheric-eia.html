@@ -11,6 +11,8 @@
   header { background: linear-gradient(135deg, #0f5b8a, #1a7fbf); color: #fff; border-radius: 12px; padding: 26px 28px; margin-bottom: 18px; }
   header h1 { font-size: 26px; letter-spacing: 1px; }
   header p { margin-top: 6px; font-size: 14px; opacity: .92; }
+  .counter { margin-top: 10px; font-size: 13px; opacity: .85; }
+  .counter b { font-size: 15px; }
   .card { background: #fff; border-radius: 12px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(15,91,138,.08); }
   .card h2 { font-size: 19px; color: #0f5b8a; border-left: 5px solid #1a7fbf; padding-left: 10px; margin-bottom: 14px; }
   .card h3 { font-size: 16px; color: #0f5b8a; margin: 16px 0 8px; }
@@ -57,6 +59,7 @@
 <header>
   <h1>大气评价等级与范围判定计算工具</h1>
   <p>依据《环境影响评价技术导则 大气环境》（HJ 2.2—2018）与《环境空气质量标准》（GB 3095—2012） · 单文件，双击即用 · 支持点源 / 面源、多污染物同时计算</p>
+  <p class="counter">本页访问量：<b id="visitCount">…</b> 次</p>
 </header>
 
 <!-- ============ 输入区 ============ -->
@@ -380,6 +383,17 @@ function exportWord() {
 
 // 初始默认一行
 addRow("SO2", "", "");
+
+// ---- 访问计数（CountAPI，免费、无需注册）----
+// 每次打开页面计 1 次，显示累计访问量；接口不可用（离线）时显示“—”，不影响计算功能
+(function () {
+  var el = document.getElementById("visitCount");
+  if (!el) return;
+  fetch("https://countapi.mileshilliard.com/api/v1/hit/boscochoi13-atmospheric-eia-visits")
+    .then(function (res) { return res.json(); })
+    .then(function (data) { el.textContent = data.value; })
+    .catch(function () { el.textContent = "—"; });
+})();
 </script>
 </body>
 </html>
