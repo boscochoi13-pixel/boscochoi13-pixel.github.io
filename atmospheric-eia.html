@@ -43,6 +43,7 @@
   .btn-danger { background: #fff; color: #c0392b; border: 1px solid #e5b8b3; padding: 6px 10px; font-size: 14px; }
   .btnrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   .sticky-calc { display: none; }
+  .sticky-calc.hide { display: none !important; }
   .check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; font-weight: normal; margin: 6px 0; }
   .check input { margin-top: 3px; }
   .step { background: #f6fafc; border: 1px solid #d7e3ec; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; font-size: 15px; }
@@ -270,6 +271,13 @@ function gradeOf(pmax) {
 }
 function gradeClass(g) { return g === "一级" ? "grade1" : (g === "二级" ? "grade2" : "grade3"); }
 
+function setSticky(show) {
+  var bar = document.querySelector(".sticky-calc");
+  if (!bar) return;
+  if (show) bar.classList.remove("hide");
+  else bar.classList.add("hide");
+}
+
 function calculate() {
   var rows = readRows().filter(function(r){ return !isNaN(r.ci) && !isNaN(r.c0) && r.c0 > 0; });
   var box = document.getElementById("result");
@@ -340,6 +348,7 @@ function calculate() {
   box.innerHTML = steps.join("");
   // 保存最近一次结果供导出 Word 用
   window._last = { srcType: srcType, rows: rows, maxPi: maxPi, maxName: maxName, g0: g0, g1: g1, upNote: upNote, d10: d10, rangeText: rangeText };
+  setSticky(false);
 }
 
 function loadCase(n) {
@@ -375,6 +384,7 @@ function clearAll() {
   document.getElementById("result").innerHTML = '<p class="muted">已清空。请重新输入或点一个案例预设。</p>';
   window._last = null;
   addRow("SO2", "", "");
+  setSticky(true);
 }
 
 function exportWord() {
@@ -403,6 +413,10 @@ function exportWord() {
 
 // 初始默认一行
 addRow("SO2", "", "");
+
+// 输入一改，结果就过期了，悬浮“计算”按钮重新出现
+document.addEventListener("input", function(){ setSticky(true); });
+document.addEventListener("change", function(){ setSticky(true); });
 
 // ---- 访问计数（CountAPI，免费、无需注册）----
 // 每次打开页面计 1 次，显示累计访问量；接口不可用（离线）时显示“—”，不影响计算功能
