@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人力资源管理概论模拟试卷</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "PingFang SC","Microsoft YaHei",sans-serif; margin: 0; background: #f2f6f9; color: #222; padding: 0 0 120px; }
+  header { background: #0f5b8a; color: #fff; padding: 26px 18px 20px; text-align: center; }
+  header h1 { margin: 0 0 8px; font-size: 24px; }
+  header p { margin: 4px 0; font-size: 14px; opacity: .92; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 14px; }
+  .card { background: #fff; border: 1px solid #d7e3ec; border-radius: 10px; padding: 16px; margin: 14px 0; }
+  .card h2 { margin: 0 0 6px; font-size: 18px; color: #0f5b8a; }
+  .card .sub { color: #5b6b78; font-size: 13px; margin: 0 0 10px; }
+  .q { border-top: 1px solid #e6edf2; padding: 14px 0 6px; }
+  .q:first-of-type { border-top: none; }
+  .qtitle { font-weight: bold; font-size: 15px; line-height: 1.6; margin-bottom: 10px; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt { display: block; width: 100%; text-align: left; background: #f7fafc; border: 1px solid #cdd9e3; border-radius: 8px; padding: 10px 12px; font-size: 15px; cursor: pointer; }
+  .opt:hover { border-color: #0f5b8a; }
+  .opt.sel { background: #e3f0f8; border-color: #0f5b8a; }
+  .opt.correct { background: #e6f6e8; border-color: #2e9e4f; }
+  .opt.wrong { background: #fdecea; border-color: #d64541; }
+  .opt:disabled { cursor: default; opacity: .95; }
+  .fb { margin: 10px 0 4px; padding: 10px 12px; border-radius: 8px; font-size: 14px; line-height: 1.7; display: none; }
+  .fb.show { display: block; }
+  .fb.good { background: #e6f6e8; border: 1px solid #bfe3c6; }
+  .fb.bad { background: #fdecea; border: 1px solid #f3c1bf; }
+  .fb.neutral { background: #eef4f8; border: 1px solid #cdd9e3; }
+  .fb b { color: #0f5b8a; }
+  .btn { border: none; border-radius: 8px; padding: 10px 18px; font-size: 15px; cursor: pointer; }
+  .btn-primary { background: #0f5b8a; color: #fff; }
+  .btn-ghost { background: #eef4f8; color: #0f5b8a; border: 1px solid #cdd9e3; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  textarea { width: 100%; min-height: 110px; border: 1px solid #cdd9e3; border-radius: 8px; padding: 10px; font-size: 15px; font-family: inherit; line-height: 1.6; }
+  .ref { display: none; margin-top: 10px; padding: 12px; background: #eef4f8; border: 1px solid #cdd9e3; border-radius: 8px; font-size: 14px; line-height: 1.8; }
+  .ref.show { display: block; }
+  .ref h4 { margin: 0 0 6px; color: #0f5b8a; }
+  .selfrate { display: none; margin-top: 10px; }
+  .selfrate.show { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .selfrate span { font-size: 14px; color: #5b6b78; }
+  .scorebar { position: sticky; top: 0; z-index: 40; background: #fff; border-bottom: 1px solid #d7e3ec; padding: 10px 16px; font-size: 15px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .scorebar b { color: #0f5b8a; }
+  .result { display: none; margin-top: 14px; padding: 16px; background: #e6f6e8; border: 1px solid #bfe3c6; border-radius: 10px; font-size: 15px; line-height: 1.9; }
+  .result.show { display: block; }
+  .muted { color: #5b6b78; font-size: 13px; }
+  @media (max-width: 720px) {
+    header h1 { font-size: 20px; }
+    .opt { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>人力资源管理概论模拟试卷</h1>
+  <p>满分 100 分 · 建议用时 120 分钟 · 依据《人力资源管理概论》课件命题</p>
+  <p>单选题答完即判 · 多选题勾选后点“确认” · 简答题、论述题写完后对照参考答案自评</p>
+</header>
+<div class="scorebar"><span>当前得分：<b id="score">0</b> / 100</span><span>已作答：<b id="done">0</b> / 36 题</span><span>单选 <b id="s1">0</b>/40 · 多选 <b id="s2">0</b>/20 · 简答 <b id="s3">0</b>/20 · 论述 <b id="s4">0</b>/20</span></div>
+<div class="wrap">
+  <div class="card">
+    <h2>答题说明</h2>
+    <p class="sub">一、单选题（每题 2 分，共 40 分）：点一个选项立即判分，答对得 2 分，答错得 0 分，并显示解析。<br>
+    二、多选题（每题 2 分，共 20 分）：勾选全部你认为正确的选项后点“确认答案”；全部选对得 2 分，少选且无错选得 1 分，错选得 0 分。<br>
+    三、简答题（每题 5 分，共 20 分）：在框里写出你的答案，点“查看参考答案”对照要点，然后自评得分。<br>
+    四、论述题（每题 10 分，共 20 分）：同简答题，先写后对照参考答案与评分要点自评。<br>
+    做完点页面最下方的“交卷并查看总分”。</p>
+  </div>
+  <div class="card"><h2>一、单选题（每题 2 分，共 40 分）</h2><div id="sec-mc"></div></div>
+  <div class="card"><h2>二、多选题（每题 2 分，共 20 分）</h2><p class="sub">少选且无错选得 1 分；选错（多选了错误选项）得 0 分。</p><div id="sec-ms"></div></div>
+  <div class="card"><h2>三、简答题（每题 5 分，共 20 分）</h2><div id="sec-sa"></div></div>
+  <div class="card"><h2>四、论述题（每题 10 分，共 20 分）</h2><div id="sec-es"></div></div>
+  <div class="card">
+    <div class="btnrow">
+      <button class="btn btn-primary" onclick="showResult()">交卷并查看总分</button>
+      <button class="btn btn-ghost" onclick="resetAll()">重新开始</button>
+    </div>
+    <div id="finalResult" class="result"></div>
+  </div>
+  <p class="muted" style="text-align:center">本卷为依据课件编写的模拟练习卷，仅供学习自测使用；正式考试以任课教师命题为准。</p>
+</div>
+<script>
+var DATA = {"mc": [{"q": "下列哪项属于人力资源的特点？", "opts": ["自有性", "可替代性", "同质性", "静态性"], "ans": 0, "exp": "人力资源的特点是：自有性、生物性、时效性、创造性、能动性、连续性。"}, {"q": "第一次正式提出“人力资本”概念的学者是：", "opts": ["亚当·斯密", "舒尔茨", "贝克尔", "沃尔什"], "ans": 3, "exp": "美国经济学家沃尔什于1935年第一次正式提出“人力资本”概念；舒尔茨、贝克尔、明塞尔和阿罗等在20世纪50~60年代比较完善地提出了人力资本概念。"}, {"q": "对已经有了相当资源或荣誉的人给予越来越多的资源或荣誉，而对缺乏资源或荣誉的人则不承认或贬低其价值，这种现象称为：", "opts": ["晕轮效应", "马太效应", "首因效应", "近因效应"], "ans": 1, "exp": "马太效应由科学史学者罗伯特·莫顿于1973年提出，指资源与荣誉向已有者集中、向缺乏者关闭的累积效应。"}, {"q": "运用现值法进行人力资本投资决策，只有当t年内预期投资总收益的现值（　　）总投资成本时，投资才是值得的。", "opts": ["低于", "等于", "高于", "无关"], "ans": 2, "exp": "现值法：将t年内预期投资总收益的现值与总投资成本相比较，只有当前者高于后者时，人力资本投资才是值得的。"}, {"q": "波特提出的通用竞争战略不包括：", "opts": ["低成本战略", "差异化战略", "专一化战略", "多元化战略"], "ans": 3, "exp": "波特提出的通用竞争战略包括低成本战略、差异化战略、专一化战略。"}, {"q": "人力资源需求预测的定性方法中，通过综合专家各自意见来作出预测的结构性方法是：", "opts": ["比率分析法", "德尔菲法", "统计预测法", "成本分析法"], "ans": 1, "exp": "德尔菲法通过综合专家各自的意见来作出预测，是短期预测中使用最广、有效性最好的方法；步骤为预测筹划、专家预测、反馈再预测、表述预测结果。"}, {"q": "职位设计应符合的原则不包括：", "opts": ["因事设岗原则", "规范化原则", "系统化原则", "因人设岗原则"], "ans": 3, "exp": "职位设计应符合4项原则：因事设岗原则、规范化原则、系统化原则、最低数量原则。"}, {"q": "工作特征模型的核心内容不包括：", "opts": ["技能的多样性", "工作的完整性", "任务的重要性", "薪酬的高低"], "ans": 3, "exp": "工作特征模型的核心内容是：技能的多样性、工作的完整性、任务的重要性、主动性和反馈性；这样设计的工作能让员工感受到工作的意义、责任并了解到工作的结果。"}, {"q": "职务说明书中，职务规范（KSAOs）反映的是：", "opts": ["职务所从事的任务、职责与责任", "职务对承担者的知识、技能、能力等要求", "职务的工作环境与条件", "职务的薪酬等级"], "ans": 1, "exp": "职务描述（TDRs）是关于职务任务、职责、责任的目录清单；职务规范（KSAOs）是职务对承担者知识、技能、能力和其他特征的要求。"}, {"q": "下列哪项不是内部招聘的缺点？", "opts": ["导致近亲繁殖，降低创新动力", "容易引发拉帮结派、任人唯亲", "招聘成本费用高", "未得到晋升的员工会感到失望"], "ans": 2, "exp": "内部招聘的优点之一是招聘成本费用低；其缺点包括：未晋升者失望、近亲繁殖降低创新动力、拉帮结派任人唯亲、形成抵制引进人才的惯例。"}, {"q": "测试的信度是指测评的：", "opts": ["稳定性和一致性", "有效性", "区分度", "难度"], "ans": 0, "exp": "信度（可靠性）指测评的稳定性和一致性；效度（有效性）指根据求职者入职前特征预测其入职后工作表现的成功程度。"}, {"q": "麦克利兰提出的胜任特征包括的层面不包括：", "opts": ["知识", "技能", "自我概念", "学历"], "ans": 3, "exp": "胜任特征包括5个层面：知识、技能、自我概念、特质、动机。"}, {"q": "施恩提出的职业锚类型不包括：", "opts": ["技术职能型职业锚", "管理型职业锚", "创造型职业锚", "权力型职业锚"], "ans": 3, "exp": "职业锚的5种类型是：技术职能型、管理型、创造型、自主独立型、安全稳定型。"}, {"q": "柯克帕特里克培训效果评估的第四层面是：", "opts": ["反应层面", "学习层面", "行为层面", "结果层面"], "ans": 3, "exp": "四个递进层次为：第一层面反应层面（受训者喜欢该项目吗）、第二层面学习层面（知识技能提高多少）、第三层面行为层面（行为有无不同）、第四层面结果层面（组织是否从培训中得到好处）。"}, {"q": "奥德弗提出的ERG理论认为，人有三种核心需要，它们是：", "opts": ["生存、关系、成长", "生理、安全、社交", "成就、权力、亲和", "保健、激励、公平"], "ans": 0, "exp": "ERG理论认为人有生存、关系和成长3种核心需要，它们可同时推动人的行为；若高层需要满足受阻，就会出现倒退，转向追求低层次需要。"}, {"q": "亚当斯公平理论认为，当员工感到自己的报偿/代价比（　　）别人的报偿/代价比时，会产生不公平感。", "opts": ["等于", "高于", "低于", "无关"], "ans": 2, "exp": "亚当斯认为，如果某人认为自己的报偿/代价比等同于别人的，就会产生公平感；如果低于别人，就会产生不公平感，于是通过各种方法力图消除不平衡感。"}, {"q": "平衡记分卡不包括下列哪个评价角度？", "opts": ["顾客角度", "内部经营角度", "财务角度", "社会角度"], "ans": 3, "exp": "平衡记分卡由罗伯特·卡普兰于20世纪90年代提出，从顾客角度、内部经营角度、财务角度和学习成长角度综合评价企业绩效。"}, {"q": "宽带薪酬由美国专家艾德华·海于哪一年开发？", "opts": ["1941年", "1951年", "1961年", "1971年"], "ans": 1, "exp": "宽带薪酬由美国专家艾德华·海于1951年开发，它将原来较多的薪酬等级压缩成几个级别，同时扩大同一级别内的薪酬活动范围。"}, {"q": "根据我国《劳动法》第十九条，劳动合同的必备条款不包括：", "opts": ["劳动合同期限", "工作内容", "劳动报酬", "员工的家庭住址"], "ans": 3, "exp": "劳动合同必备条款包括：劳动合同期限、工作内容、劳动保护和劳动条件、劳动报酬、劳动纪律、劳动合同终止条件、违反劳动合同的责任。"}, {"q": "日本企业人力资源管理模式的特点不包括：", "opts": ["终身雇用制", "年功序列工资制", "刚性工资制度", "企业内工会"], "ans": 2, "exp": "刚性工资制度是美国企业人力资源管理模式的特点；日本模式的特点是终身雇用制、年功序列工资制、企业内工会和合作性劳资关系、重通才轻专家、注重在职培训、注重精神激励、温情主义管理方式。"}], "ms": [{"q": "人力资源的特点包括：", "opts": ["自有性", "生物性", "时效性", "创造性", "可替代性"], "ans": [0, 1, 2, 3], "exp": "人力资源的特点是：自有性、生物性、时效性、创造性、能动性、连续性。"}, {"q": "波特提出的通用竞争战略包括：", "opts": ["低成本战略", "差异化战略", "专一化战略", "多元化战略", "一体化战略"], "ans": [0, 1, 2], "exp": "波特的通用竞争战略包括低成本战略、差异化战略、专一化战略。"}, {"q": "职位设计应符合的原则包括：", "opts": ["因事设岗原则", "规范化原则", "系统化原则", "最低数量原则", "因人设岗原则"], "ans": [0, 1, 2, 3], "exp": "职位设计的4项原则是：因事设岗原则、规范化原则、系统化原则、最低数量原则。"}, {"q": "内部招聘的优点包括：", "opts": ["得到升迁的员工受到激励，积极性和忠诚度提高", "内部人员了解组织情况，适应新职位快", "让员工感受到晋升机会，提升凝聚力和稳定性", "招聘成本费用低", "为组织带来新的活力与创新动力"], "ans": [0, 1, 2, 3], "exp": "内部招聘的优点是：升迁者受激励、适应快、提升凝聚力、成本低；“为组织带来新的活力与创新动力”是外部招聘的优点。"}, {"q": "素质测评的常用方法包括：", "opts": ["面试", "心理测验", "评价中心", "观察评定法", "血型分析"], "ans": [0, 1, 2, 3], "exp": "素质测评的常用方法有：面试、心理测验、评价中心、观察评定法、推荐表/申请表/履历表和档案分析、业绩考评、系统仿真测评、人工智能专家系统测评。"}, {"q": "培训需求分析包括的层次有：", "opts": ["组织分析", "工作分析", "人员分析", "市场分析", "财务分析"], "ans": [0, 1, 2], "exp": "培训需求分析分三个层次：组织分析（经营战略、人力资源需求、运行效率、组织文化）、工作分析（工作名称、规范、环境、任职条件）、人员分析（对象层次、能力素质、绩效、重点对象）。"}, {"q": "激励的原则包括：", "opts": ["物质激励和精神激励相结合", "充分考虑个体差异，实行差别激励", "实事求是", "公平公正", "平均主义"], "ans": [0, 1, 2, 3], "exp": "激励的原则有：物质激励和精神激励相结合、差别激励、实事求是、公平公正（激励的基本原则）、区别对待适度激励、系统性、目标结合。"}, {"q": "绩效管理系统包括：", "opts": ["绩效计划", "动态、持续的绩效沟通", "绩效评价", "绩效诊断与辅导", "薪酬发放"], "ans": [0, 1, 2, 3], "exp": "绩效管理系统有6个组成部分：绩效计划，动态、持续的绩效沟通，数据收集、观察和建立档案，绩效评价，绩效诊断与辅导，回到起点再计划。"}, {"q": "企业不得提出解除劳动合同的情形包括：", "opts": ["合同期未满，又不具备企业有权解除的理由", "因工伤残，因病或非因工伤在规定的医疗期限内", "女工在怀孕、生育或哺乳期", "员工家庭遭遇严重的自然灾害和严重的意外灾害", "员工严重违反劳动纪律或企业规章制度"], "ans": [0, 1, 2, 3], "exp": "企业不得解除的情形有：合同期未满且无理由、因工伤残或医疗期内、女工孕产哺乳期、员工家庭遭遇严重自然灾害；“严重违反劳动纪律”是企业有权解除的情形。"}, {"q": "美国企业人力资源管理模式的特点包括：", "opts": ["人力资源的市场化配置", "刚性工资制度", "对抗性的劳资关系", "终身雇用制", "人力资源的全球引进"], "ans": [0, 1, 2, 4], "exp": "美国模式的特点是：人力资源市场化配置、以详细职业分工为基础的制度化管理、刚性工资制度、注重物质刺激和人才提升的跳跃性、对抗性劳资关系、人力资源全球引进、硬性管理方式；“终身雇用制”是日本模式的特点。"}], "sa": [{"q": "简述人力资源的特点。", "ref": "人力资源的特点有六个：①自有性——人力资源存在于人体之中，不可剥离、不可转让；②生物性——人力资源以人为载体，具有生命特征；③时效性——人的能力、知识和体力随时间变化而变化，具有一定的有效期；④创造性——人能进行创造性劳动，不断创造新价值；⑤能动性——人具有主观能动性，能主动认识和改造世界；⑥连续性——人力资源的形成、开发和使用是一个连续不断的过程。", "points": ["答出自有性、生物性、时效性、创造性、能动性、连续性六个特点", "每个特点有简要说明"]}, {"q": "简述职位设计的四项原则。", "ref": "职位设计应符合以下4项原则：①因事设岗原则——只有当现有职能岗位不能满足新的职能需求、工作总量增加到现有职位不能承担时，才为新的职能和实务增加新的职位；②规范化原则——工作职位名称的表述应规范化；③系统化原则——职位之间的配合度、支持度和协作关系影响着组织系统的功能；④最低数量原则——每个职位的工作量应达到饱和，以最少的职位数量来承担所有工作。", "points": ["答出因事设岗、规范化、系统化、最低数量四项原则", "每项原则有简要说明"]}, {"q": "简述柯克帕特里克培训效果评估的四个层次。", "ref": "柯克帕特里克按评估的深度和难度，将培训效果分为4个递进的层次：①反应层面——受训者喜欢该项目吗？对培训者和设施有什么意见？课程有用吗？衡量方法为问卷调查；②学习层面——受训者在培训前后，知识和技能的掌握方面有多大程度的提高？衡量方法为笔试、绩效考察；③行为层面——培训后受训者的行为有无不同？在工作中是否使用了所学知识？由监工、同事、客户和下属考核；④结果层面——组织是否从培训中得到好处？衡量指标为事故率、生产率、质量、士气。", "points": ["答出反应、学习、行为、结果四个层次", "每个层次说明衡量什么、用什么方法衡量"]}, {"q": "简述宽带薪酬的优点。", "ref": "宽带薪酬的优点有：①打破了传统薪酬结构所维护和强化的等级观念，减少了工作间的等级差别，有利于组织结构扁平化的形成；②弱化了头衔、等级向员工传递的单一向上流动观念，有利于管理人员和人力资源专业人员的角色转变；③注重按绩效付酬而非按岗位付酬，有利于开展职位轮换；④宽带薪酬以市场为导向，密切配合劳动力市场的变化；⑤推动良好的工作绩效；⑥通过弱化员工之间的晋升竞争而更多地强调员工之间的合作和知识共享，帮助企业培养积极的团队绩效文化，增强组织凝聚力。", "points": ["答出打破等级观念、弱化头衔、按绩效付酬、市场导向、推动绩效、培养团队文化中的要点", "能结合扁平化、职位轮换、合作共享展开"]}], "es": [{"q": "试述企业在初创、成长、成熟、衰退四个发展阶段的人力资源战略核心与重点。", "ref": "①初创阶段：企业战略目标是求得生存与发展，尽快度过创业期；人力资源战略的核心是吸引和获取关键人才、制定吸引和鼓励关键人才创业的激励措施、发现和培养核心人才，为未来发展奠定人才基础。②成长阶段：企业战略的核心是如何持续、快速、稳定地发展；人力资源战略的重点是进行人力资源需求预测、制定人力资源规划确保供给，完善培训、考评和薪酬机制调动全体员工积极性，建立规范的人力资源管理体系。③成熟阶段：企业战略的关键是延长繁荣期并力争进入新的增长阶段；人力资源战略的核心是激发创新意识、推动组织变革、保持企业活力，吸引和留住创新人才。④衰退阶段：企业战略的核心是寻求企业再造和重振新生；人力资源战略的重点是妥善裁减多余人员、严格控制人工成本、提高组织运行效率，调整人力资源政策、吸引并留住关键人才。", "points": ["四个阶段各答出战略核心与人力资源战略重点", "能结合各阶段企业特点（初创靠关键人才、成长需求激增、成熟创新下降、衰退人心不稳）展开", "论述有条理、要点齐全"]}, {"q": "试述主要激励理论（马斯洛需要层次理论、赫兹伯格双因素理论、期望理论、公平理论）在企业员工激励中的应用。", "ref": "①马斯洛需要层次理论：需要引起动机，动机驱动行动；人的需要分高低5个层次，低层次需要满足后高层次需要成为新的动力。应用：企业应分层满足员工需要，在保障工资、安全等基本需要的基础上，注重社交、尊重和自我实现等高层次需要的满足，帮助员工的需要满足度从金字塔形转变为矩形。②赫兹伯格双因素理论：影响人的因素分保健因素和激励因素两类。应用：企业既要消除保健因素方面的不满（如薪酬、工作条件、公司政策），更要通过成就、认可、工作本身、责任和晋升等激励因素激发员工的积极性。③期望理论（弗洛姆）：人的动机激励水平取决于预期达到结果的可能性以及努力对个人需要满足的意义。应用：企业应使员工相信努力能带来绩效、绩效能带来有价值的报酬，并使报酬符合员工的个人需要。④公平理论（亚当斯）：员工将自己的报偿/代价比与别人比较，感到公平则维持热情，感到低于别人则产生不公平感并力图消除不平衡。应用：企业应坚持公平公正的分配与奖惩，公开标准、兼顾各方利益，防止因不公平感导致消极怠工或离职。综合应用时还应遵循激励的基本原则：物质激励与精神激励相结合、差别激励、实事求是、公平公正、适度激励。", "points": ["四个理论各答出核心观点", "每个理论都联系企业激励实践谈应用", "能结合激励原则（物质与精神结合、差别激励、公平公正、适度激励）作总结"]}]};
+var score = {mc:0, ms:0, sa:0, es:0};
+var done = {mc:{}, ms:{}, sa:{}, es:{}};
+var LETTERS = ["A","B","C","D","E"];
+function el(id){ return document.getElementById(id); }
+function updateBar(){
+  var total = score.mc + score.ms + score.sa + score.es;
+  el("score").textContent = total;
+  var n = Object.keys(done.mc).length + Object.keys(done.ms).length + Object.keys(done.sa).length + Object.keys(done.es).length;
+  el("done").textContent = n;
+  el("s1").textContent = score.mc; el("s2").textContent = score.ms;
+  el("s3").textContent = score.sa; el("s4").textContent = score.es;
+}
+function renderMC(){
+  var html = "";
+  DATA.mc.forEach(function(item, i){
+    html += '<div class="q" id="mc'+i+'"><div class="qtitle">'+(i+1)+'．'+item.q+'</div><div class="opts">';
+    item.opts.forEach(function(o, j){
+      html += '<button class="opt" onclick="answerMC('+i+','+j+',this)">'+LETTERS[j]+'．'+o+'</button>';
+    });
+    html += '</div><div class="fb" id="fb-mc'+i+'"></div></div>';
+  });
+  el("sec-mc").innerHTML = html;
+}
+function answerMC(i, j, btn){
+  if (done.mc[i] !== undefined) return;
+  var item = DATA.mc[i];
+  var box = el("mc"+i);
+  var btns = box.querySelectorAll(".opt");
+  btns.forEach(function(b){ b.disabled = true; });
+  var fb = el("fb-mc"+i);
+  if (j === item.ans) {
+    btn.classList.add("correct");
+    score.mc += 2;
+    fb.className = "fb show good";
+    fb.innerHTML = "<b>✓ 答对了，得 2 分。</b><br>【解析】"+item.exp;
+  } else {
+    btn.classList.add("wrong");
+    btns[item.ans].classList.add("correct");
+    fb.className = "fb show bad";
+    fb.innerHTML = "<b>✗ 答错了，得 0 分。正确答案是 "+LETTERS[item.ans]+"。</b><br>【解析】"+item.exp;
+  }
+  done.mc[i] = true; updateBar();
+}
+function renderMS(){
+  var html = "";
+  DATA.ms.forEach(function(item, i){
+    html += '<div class="q" id="ms'+i+'"><div class="qtitle">'+(i+1)+'．'+item.q+'</div><div class="opts">';
+    item.opts.forEach(function(o, j){
+      html += '<button class="opt" onclick="toggleMS('+i+','+j+',this)">'+LETTERS[j]+'．'+o+'</button>';
+    });
+    html += '</div><div class="btnrow"><button class="btn btn-primary" onclick="checkMS('+i+')">确认答案</button></div><div class="fb" id="fb-ms'+i+'"></div></div>';
+  });
+  el("sec-ms").innerHTML = html;
+}
+var msSel = {};
+function toggleMS(i, j, btn){
+  if (done.ms[i] !== undefined) return;
+  msSel[i] = msSel[i] || {};
+  if (msSel[i][j]) { delete msSel[i][j]; btn.classList.remove("sel"); }
+  else { msSel[i][j] = true; btn.classList.add("sel"); }
+}
+function checkMS(i){
+  if (done.ms[i] !== undefined) return;
+  var item = DATA.ms[i];
+  var sel = Object.keys(msSel[i] || {}).map(Number).sort();
+  var ans = item.ans.slice().sort();
+  var box = el("ms"+i);
+  var btns = box.querySelectorAll(".opt");
+  btns.forEach(function(b){ b.disabled = true; });
+  ans.forEach(function(a){ btns[a].classList.add("correct"); });
+  var wrong = sel.some(function(s){ return ans.indexOf(s) === -1; });
+  var full = !wrong && sel.length === ans.length;
+  var partial = !wrong && sel.length > 0 && sel.length < ans.length;
+  var fb = el("fb-ms"+i);
+  var ansText = ans.map(function(a){ return LETTERS[a]; }).join("、");
+  if (full) {
+    score.ms += 2;
+    fb.className = "fb show good";
+    fb.innerHTML = "<b>✓ 全部选对，得 2 分。正确答案是 "+ansText+"。</b><br>【解析】"+item.exp;
+  } else if (partial) {
+    score.ms += 1;
+    fb.className = "fb show neutral";
+    fb.innerHTML = "<b>少选了，得 1 分。正确答案是 "+ansText+"。</b><br>【解析】"+item.exp;
+  } else {
+    sel.forEach(function(s){ if (ans.indexOf(s) === -1) btns[s].classList.add("wrong"); });
+    fb.className = "fb show bad";
+    fb.innerHTML = "<b>✗ 答错了，得 0 分。正确答案是 "+ansText+"。</b><br>【解析】"+item.exp;
+  }
+  done.ms[i] = true; updateBar();
+}
+function renderSA(){
+  var html = "";
+  DATA.sa.forEach(function(item, i){
+    html += '<div class="q" id="sa'+i+'"><div class="qtitle">'+(i+1)+'．'+item.q+'（5 分）</div>'
+      + '<textarea id="ta-sa'+i+'" placeholder="在这里写出你的答案……"></textarea>'
+      + '<div class="btnrow"><button class="btn btn-primary" onclick="showRef(\'sa\','+i+')">查看参考答案</button></div>'
+      + '<div class="ref" id="ref-sa'+i+'"><h4>参考答案</h4>'+item.ref
+      + '<h4 style="margin-top:10px">评分要点</h4><ul style="margin:4px 0;padding-left:20px">'+item.points.map(function(p){ return "<li>"+p+"</li>"; }).join("")+'</ul></div>'
+      + '<div class="selfrate" id="sr-sa'+i+'"><span>对照参考答案，给自己打分：</span>'
+      + '<button class="btn btn-ghost" onclick="rateSA('+i+',5,this)">满分 5 分</button>'
+      + '<button class="btn btn-ghost" onclick="rateSA('+i+',3,this)">部分 3 分</button>'
+      + '<button class="btn btn-ghost" onclick="rateSA('+i+',0,this)">0 分</button></div></div>';
+  });
+  el("sec-sa").innerHTML = html;
+}
+function showRef(kind, i){
+  el("ref-"+kind+i).classList.add("show");
+  el("sr-"+kind+i).classList.add("show");
+}
+function rateSA(i, pts, btn){
+  if (done.sa[i] !== undefined) return;
+  score.sa += pts;
+  done.sa[i] = pts;
+  var box = el("sr-sa"+i);
+  box.querySelectorAll("button").forEach(function(b){ b.disabled = true; });
+  btn.style.background = "#0f5b8a"; btn.style.color = "#fff";
+  updateBar();
+}
+function renderES(){
+  var html = "";
+  DATA.es.forEach(function(item, i){
+    html += '<div class="q" id="es'+i+'"><div class="qtitle">'+(i+1)+'．'+item.q+'（10 分）</div>'
+      + '<textarea id="ta-es'+i+'" placeholder="在这里写出你的答案……"></textarea>'
+      + '<div class="btnrow"><button class="btn btn-primary" onclick="showRef(\'es\','+i+')">查看参考答案</button></div>'
+      + '<div class="ref" id="ref-es'+i+'"><h4>参考答案</h4>'+item.ref
+      + '<h4 style="margin-top:10px">评分要点</h4><ul style="margin:4px 0;padding-left:20px">'+item.points.map(function(p){ return "<li>"+p+"</li>"; }).join("")+'</ul></div>'
+      + '<div class="selfrate" id="sr-es'+i+'"><span>对照参考答案，给自己打分：</span>'
+      + '<button class="btn btn-ghost" onclick="rateES('+i+',10,this)">满分 10 分</button>'
+      + '<button class="btn btn-ghost" onclick="rateES('+i+',5,this)">部分 5 分</button>'
+      + '<button class="btn btn-ghost" onclick="rateES('+i+',0,this)">0 分</button></div></div>';
+  });
+  el("sec-es").innerHTML = html;
+}
+function rateES(i, pts, btn){
+  if (done.es[i] !== undefined) return;
+  score.es += pts;
+  done.es[i] = pts;
+  var box = el("sr-es"+i);
+  box.querySelectorAll("button").forEach(function(b){ b.disabled = true; });
+  btn.style.background = "#0f5b8a"; btn.style.color = "#fff";
+  updateBar();
+}
+function showResult(){
+  var total = score.mc + score.ms + score.sa + score.es;
+  var n = Object.keys(done.mc).length + Object.keys(done.ms).length + Object.keys(done.sa).length + Object.keys(done.es).length;
+  var msg = total >= 90 ? "优秀！知识点掌握得很扎实。" : total >= 80 ? "良好，个别薄弱点再对照解析过一遍。" : total >= 60 ? "及格，错题的解析值得认真看一看。" : "还没达到及格线，建议对照解析把错题涉及的章节重新看一遍。";
+  var r = el("finalResult");
+  r.className = "result show";
+  r.innerHTML = "<b>总分：" + total + " / 100</b>（已作答 " + n + " / 36 题）<br>"
+    + "单选题：" + score.mc + " / 40　多选题：" + score.ms + " / 20　简答题：" + score.sa + " / 20　论述题：" + score.es + " / 20<br>" + msg
+    + (n < 36 ? "<br>提示：还有 " + (36 - n) + " 道题没做，分数只统计了已作答的部分。" : "");
+  r.scrollIntoView({behavior:"smooth"});
+}
+function resetAll(){
+  score = {mc:0, ms:0, sa:0, es:0};
+  done = {mc:{}, ms:{}, sa:{}, es:{}};
+  msSel = {};
+  renderMC(); renderMS(); renderSA(); renderES();
+  el("finalResult").className = "result"; el("finalResult").innerHTML = "";
+  updateBar();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+renderMC(); renderMS(); renderSA(); renderES(); updateBar();
+</script>
+</body>
+</html>
