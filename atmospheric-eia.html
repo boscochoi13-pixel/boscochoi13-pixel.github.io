@@ -283,8 +283,14 @@ function calculate() {
     if (pi > maxPi) { maxPi = pi; maxName = r.name; }
     steps.push('<div class="step">' + r.name + '：Pi = ' + r.ci + ' ÷ ' + r.c0 + ' × 100% = <b>' + pi.toFixed(2) + '%</b>　<span class="muted">（' + r.basis + '）</span></div>');
   });
-  // 未填的行也清掉旧 Pi
-  readRows().forEach(function(r){ if (isNaN(r.pi)) r.row.querySelector(".pi").textContent = "—"; });
+  // 未填或无效的行，清掉旧 Pi（只清无效行，已算出的行保留显示值）
+  document.querySelectorAll("#polList .pol-row").forEach(function(row){
+    var ci = parseFloat(row.querySelector(".p-ci").value);
+    var c0 = parseFloat(row.querySelector(".p-c0").value);
+    if (isNaN(ci) || isNaN(c0) || c0 <= 0) {
+      row.querySelector(".pi").textContent = "—";
+    }
+  });
 
   var g0 = gradeOf(maxPi);
   steps.push('<div class="step"><b>第 2 步 · Pmax</b>　Pmax = max(Pi) = <b>' + maxPi.toFixed(2) + '%</b>（' + maxName + '）</div>');
