@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大气评价等级与范围判定计算工具</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; background: #eef3f7; color: #22303c; line-height: 1.6; padding: 24px 14px 48px; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  header { background: linear-gradient(135deg, #0f5b8a, #1a7fbf); color: #fff; border-radius: 12px; padding: 26px 28px; margin-bottom: 18px; }
+  header h1 { font-size: 26px; letter-spacing: 1px; }
+  header p { margin-top: 6px; font-size: 14px; opacity: .92; }
+  .card { background: #fff; border-radius: 12px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(15,91,138,.08); }
+  .card h2 { font-size: 19px; color: #0f5b8a; border-left: 5px solid #1a7fbf; padding-left: 10px; margin-bottom: 14px; }
+  .card h3 { font-size: 16px; color: #0f5b8a; margin: 16px 0 8px; }
+  label { font-size: 14px; font-weight: bold; }
+  select, input[type="number"], input[type="text"] { font-family: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid #b9cbd8; border-radius: 8px; background: #fff; }
+  select:focus, input:focus { outline: 2px solid #7fc4ea; border-color: #1a7fbf; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field small { color: #6b7d8c; font-weight: normal; }
+  .hint { font-size: 13px; color: #5b6b78; background: #f0f6fa; border-left: 4px solid #1a7fbf; padding: 8px 12px; border-radius: 6px; margin: 8px 0; }
+  .warn { font-size: 13px; color: #8a5a00; background: #fff7e0; border-left: 4px solid #e6a700; padding: 8px 12px; border-radius: 6px; margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  th, td { border: 1px solid #c9d8e2; padding: 8px 10px; text-align: center; }
+  th { background: #e8f2f9; color: #0f5b8a; }
+  td.left { text-align: left; }
+  .pol-row { display: grid; grid-template-columns: 150px 1fr 1fr 1.6fr 90px 34px; gap: 8px; align-items: center; padding: 10px 8px; border: 1px solid #d7e3ec; border-radius: 8px; margin-bottom: 8px; background: #fbfdff; }
+  .pol-row .basis { font-size: 12.5px; color: #5b6b78; }
+  .pol-row .pi { font-weight: bold; color: #0f5b8a; font-size: 15px; }
+  .pol-head { display: grid; grid-template-columns: 150px 1fr 1fr 1.6fr 90px 34px; gap: 8px; padding: 0 8px 4px; font-size: 13px; font-weight: bold; color: #5b6b78; }
+  .btn { font-family: inherit; font-size: 15px; padding: 10px 18px; border: none; border-radius: 8px; cursor: pointer; }
+  .btn-primary { background: #1a7fbf; color: #fff; }
+  .btn-primary:hover { background: #0f6aa5; }
+  .btn-ghost { background: #e8f2f9; color: #0f5b8a; }
+  .btn-ghost:hover { background: #d3e7f4; }
+  .btn-danger { background: #fff; color: #c0392b; border: 1px solid #e5b8b3; padding: 6px 10px; font-size: 14px; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; font-weight: normal; margin: 6px 0; }
+  .check input { margin-top: 3px; }
+  .step { background: #f6fafc; border: 1px solid #d7e3ec; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; font-size: 15px; }
+  .step b { color: #0f5b8a; }
+  .big { font-size: 20px; font-weight: bold; color: #0f5b8a; }
+  .grade1 { color: #c0392b; } .grade2 { color: #d35400; } .grade3 { color: #1e8449; }
+  .muted { color: #6b7d8c; font-size: 13px; }
+  ul.tight { margin-left: 20px; font-size: 14.5px; }
+  ul.tight li { margin-bottom: 6px; }
+  @media (max-width: 720px) {
+    .pol-row, .pol-head { grid-template-columns: 1fr 1fr; }
+    header h1 { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>大气评价等级与范围判定计算工具</h1>
+  <p>依据《环境影响评价技术导则 大气环境》（HJ 2.2—2018）与《环境空气质量标准》（GB 3095—2012） · 单文件，双击即用 · 支持点源 / 面源、多污染物同时计算</p>
+</header>
+
+<!-- ============ 输入区 ============ -->
+<div class="card">
+  <h2>一、输入区</h2>
+
+  <div class="row">
+    <div class="field">
+      <label for="srcType">源类型</label>
+      <select id="srcType" onchange="onSrcType()">
+        <option value="point">点源（有组织排放）</option>
+        <option value="area">面源（无组织排放）</option>
+      </select>
+    </div>
+    <div class="field" style="flex:1; min-width:260px;">
+      <label>源类型说明</label>
+      <span id="srcDef" class="hint" style="margin:0;">点源：有组织排放，污染物经排气筒（烟囱）集中排放，如电厂烟囱、锅炉烟囱。</span>
+    </div>
+  </div>
+
+  <h3>污染物（可一次输入多个，逐行添加）</h3>
+  <div class="pol-head"><span>污染物</span><span>最大 1 h 地面浓度 Ci（μg/m³）</span><span>1 h 浓度限值 C0i（μg/m³，可改）</span><span>限值依据 / 折算说明</span><span>占标率 Pi</span><span></span></div>
+  <div id="polList"></div>
+  <div class="btnrow">
+    <button class="btn btn-ghost" onclick="addRow()">＋ 添加一种污染物</button>
+  </div>
+  <div class="hint">限值默认取 GB 3095 二级（项目位于二类区）。无 1 h 限值的污染物，工具按 HJ 2.2—2018 规定自动折算：仅有 8 h 限值按 2 倍、仅有日均限值按 3 倍、仅有年均限值按 6 倍折算为 1 h 限值。C0i 一栏可手动修改（如老师给定参数与标准不同）。</div>
+
+  <h3>评价范围参数</h3>
+  <div class="row">
+    <div class="field">
+      <label for="d10">最远影响距离 D10%（km）</label>
+      <input type="number" id="d10" min="0" step="0.01" placeholder="如 18">
+      <small>一级评价才需要：取各污染物 D10% 中的最大值</small>
+    </div>
+    <div class="field">
+      <label>环境空气功能区</label>
+      <select id="zone"><option value="2">二类区（用二级限值）</option><option value="1">一类区（用一级限值）</option></select>
+      <small>一类区应选用一级浓度限值；本工具内置为二级限值</small>
+    </div>
+  </div>
+
+  <h3>提级规则（HJ 2.2—2018 §5.3.3）</h3>
+  <label class="check"><input type="checkbox" id="upHigh"> 高耗能多源报告书项目：电力、钢铁、水泥、石化、化工、平板玻璃、有色等高耗能行业的多源项目（两个及以上污染源），或以使用高污染燃料为主的多源项目，并且编制环境影响报告书的，评价等级提高一级。</label>
+  <label class="check"><input type="checkbox" id="upAirport"> 枢纽及干线机场项目（新建、迁建及飞行区扩建）：评价等级取一级。</label>
+
+  <div class="btnrow">
+    <button class="btn btn-primary" onclick="calculate()">计 算</button>
+    <button class="btn btn-ghost" onclick="loadCase(1)">案例一（点源·电厂）</button>
+    <button class="btn btn-ghost" onclick="loadCase(2)">案例二（面源·焦化煤场）</button>
+    <button class="btn btn-ghost" onclick="loadCase(3)">案例三（点源·NMHC）</button>
+    <button class="btn btn-ghost" onclick="exportWord()">导出 Word 报告</button>
+    <button class="btn btn-ghost" onclick="clearAll()">清空</button>
+  </div>
+  <div class="hint">“案例一 / 二 / 三”按老师给定参数一键填入（含老师给定的 PM10 限值 360 μg/m³，见下方提示）。点“计算”后在结果区显示分步过程。</div>
+</div>
+
+<!-- ============ 结果区 ============ -->
+<div class="card">
+  <h2>二、结果区</h2>
+  <div id="result"><p class="muted">尚未计算。请在上方输入污染物浓度与限值（或点一个案例预设），再点“计算”。</p></div>
+</div>
+
+<!-- ============ 知识说明区 ============ -->
+<div class="card">
+  <h2>三、知识说明区（HJ 2.2—2018，内置备查）</h2>
+
+  <h3>1．评价等级判别表（HJ 2.2—2018 表 2）</h3>
+  <table>
+    <tr><th>评价工作等级</th><th>评价工作分级判据</th></tr>
+    <tr><td>一级评价</td><td>Pmax ≥ 10%</td></tr>
+    <tr><td>二级评价</td><td>1% ≤ Pmax ＜ 10%</td></tr>
+    <tr><td>三级评价</td><td>Pmax ＜ 1%</td></tr>
+  </table>
+  <p style="font-size:14px;">式中 Pmax 为各污染物最大地面浓度占标率 Pi 中的最大值。Pi = Ci / C0i × 100%，Ci 为估算模型算得的第 i 个污染物最大 1 h 地面浓度（μg/m³），C0i 为第 i 个污染物的 1 h 环境空气质量浓度标准（μg/m³），一般选用 GB 3095 中 1 h 平均二级浓度限值（一类区用一级限值）；GB 3095 未包含的污染物用 HJ 2.2—2018 附录 D 的 1 h 参考限值。</p>
+
+  <h3>2．评价范围确定原则（HJ 2.2—2018 §5.4）</h3>
+  <table>
+    <tr><th>评价等级</th><th class="left">评价范围</th></tr>
+    <tr><td>一级</td><td class="left">以项目厂址为中心区域，自厂界外延 D10% 的矩形区域；D10% 超过 25 km 时，评价范围为边长 50 km 的矩形区域；D10% 小于 2.5 km 时，评价范围边长取 5 km。</td></tr>
+    <tr><td>二级</td><td class="left">评价范围边长 5 km（以项目厂址为中心，边长 5 km 的矩形区域）。</td></tr>
+    <tr><td>三级</td><td class="left">不设评价范围。</td></tr>
+  </table>
+  <p style="font-size:14px;">枢纽及干线机场项目（新建、迁建及飞行区扩建）的评价范围还应考虑受影响的周边城市，最长边长 50 km。</p>
+
+  <h3>3．点源与面源的定义与识别</h3>
+  <ul class="tight">
+    <li><b>点源：</b>有组织排放，污染物经排气筒（烟囱）集中、有组织地排放，如电厂烟囱、锅炉烟囱、工艺排气筒。估算时用排气筒高度、出口内径、烟气量、排放速率等参数。</li>
+    <li><b>面源：</b>无组织排放，污染物在厂区内逸散、无固定排气筒，如露天煤场、堆场、装卸扬尘、生产车间无组织逸散。估算时用面源的有效高度、面源面积（长×宽）等参数。</li>
+    <li>等级判定方法对两类源相同（都算 Pi、取 Pmax），区别主要在估算模型输入参数与源的描述方式。</li>
+  </ul>
+
+  <h3>4．提级规则（HJ 2.2—2018 §5.3.3）</h3>
+  <ul class="tight">
+    <li>同一项目有多个污染源（两个及以上）时，按各污染源分别确定评价等级，取评价等级最高者作为项目的评价等级。</li>
+    <li>对电力、钢铁、水泥、石化、化工、平板玻璃、有色等高耗能行业的多源项目，或以使用高污染燃料为主的多源项目，并且编制环境影响报告书的，评价等级提高一级。</li>
+    <li>新建、迁建及飞行区扩建的枢纽及干线机场项目，评价等级取一级。</li>
+  </ul>
+
+  <h3>5．评价因子筛选规则（HJ 2.2—2018 §5.1）</h3>
+  <ul class="tight">
+    <li>建设项目排放的 SO2 与 NOx 年排放量之和 ≥ 500 t/a 时，评价因子应增加二次 PM2.5。</li>
+    <li>规划项目：SO2 + NOx ≥ 500 t/a 时增加二次 PM2.5；NOx + VOCs ≥ 2000 t/a 时增加 O3。</li>
+  </ul>
+
+  <h3>6．GB 3095—2012 常用污染物浓度限值（二级，二类区）与折算</h3>
+  <table>
+    <tr><th>污染物</th><th>1 h 限值（μg/m³）</th><th class="left">依据 / 折算说明</th></tr>
+    <tr><td>SO2</td><td>500</td><td class="left">GB 3095 二级 1 h 限值（直接采用）</td></tr>
+    <tr><td>NO2</td><td>200</td><td class="left">GB 3095 二级 1 h 限值（直接采用）</td></tr>
+    <tr><td>PM10</td><td>450</td><td class="left">无 1 h 限值；日均二级 150 × 3 倍折算</td></tr>
+    <tr><td>PM2.5</td><td>225</td><td class="left">无 1 h 限值；日均二级 75 × 3 倍折算</td></tr>
+    <tr><td>TSP</td><td>900</td><td class="left">无 1 h 限值；日均二级 300 × 3 倍折算</td></tr>
+    <tr><td>CO</td><td>10000</td><td class="left">GB 3095 二级 1 h 限值 10 mg/m³（= 10000 μg/m³）</td></tr>
+    <tr><td>O3</td><td>200</td><td class="left">GB 3095 二级 1 h 限值（直接采用；8 h 限值 160 × 2 = 320 备用）</td></tr>
+    <tr><td>NMHC（非甲烷总烃）</td><td>2000</td><td class="left">HJ 2.2—2018 附录 D /《大气污染物综合排放标准详解》1 h 参考限值</td></tr>
+  </table>
+  <div class="warn"><b>注意（核查发现）：</b>作业任务书案例一称“PM10 日平均二级限值 120 μg/m³，3 倍折算为 360 μg/m³”。经核对 GB 3095—2012，PM10 日均二级限值实为 <b>150 μg/m³</b>（120 是 TSP 的日均一级限值），正确折算的 1 h 限值为 <b>450 μg/m³</b>，对应占标率 2.56%（不是 3.19%）。本工具内置限值按 GB 3095—2012 取 450；“案例一”预设为与老师给定参数一致仍取 360，以便工具输出与手算对照，差异不影响本案例的 Pmax（仍为 NO2 的 9.80%）、评价等级与评价范围结论。详见验证报告“差异分析”。</div>
+  <p class="muted">依据：HJ 2.2—2018《环境影响评价技术导则 大气环境》（2018-12-01 实施）；GB 3095—2012《环境空气质量标准》。本工具为教学计算工具，估算模型浓度（Ci）由老师给定或 AERSCREEN 等估算模型算得，不由本工具计算。</p>
+</div>
+</div>
+<script>
+// ---- 内置 1 h 限值（GB 3095 二级；NMHC 用 HJ 2.2 附录 D），单位 μg/m3 ----
+var LIMITS = {
+  "SO2":  { c0: 500,   basis: "GB 3095 二级 1 h 限值（直接采用）" },
+  "NO2":  { c0: 200,   basis: "GB 3095 二级 1 h 限值（直接采用）" },
+  "PM10": { c0: 450,   basis: "无 1 h 限值；日均二级 150 × 3 倍折算" },
+  "PM2.5":{ c0: 225,   basis: "无 1 h 限值；日均二级 75 × 3 倍折算" },
+  "TSP":  { c0: 900,   basis: "无 1 h 限值；日均二级 300 × 3 倍折算" },
+  "CO":   { c0: 10000, basis: "GB 3095 二级 1 h 限值 10 mg/m³（= 10000 μg/m³）" },
+  "O3":   { c0: 200,   basis: "GB 3095 二级 1 h 限值（直接采用）" },
+  "NMHC": { c0: 2000,  basis: "HJ 2.2—2018 附录 D 1 h 参考限值" },
+  "custom": { c0: "",   basis: "自定义：请自行输入 1 h 限值并注明依据" }
+};
+var POLS = ["SO2","NO2","PM10","PM2.5","TSP","CO","O3","NMHC","custom"];
+var POL_LABEL = { "SO2":"SO2（二氧化硫）", "NO2":"NO2（二氧化氮）", "PM10":"PM10（可吸入颗粒物）", "PM2.5":"PM2.5（细颗粒物）", "TSP":"TSP（总悬浮颗粒物）", "CO":"CO（一氧化碳）", "O3":"O3（臭氧）", "NMHC":"NMHC（非甲烷总烃）", "custom":"自定义污染物" };
+
+function onSrcType() {
+  var t = document.getElementById("srcType").value;
+  document.getElementById("srcDef").textContent =
+    t === "point"
+    ? "点源：有组织排放，污染物经排气筒（烟囱）集中排放，如电厂烟囱、锅炉烟囱。"
+    : "面源：无组织排放，污染物在厂区内逸散、无固定排气筒，如露天煤场、堆场扬尘、车间无组织逸散。";
+}
+
+function addRow(pol, ci, c0) {
+  var list = document.getElementById("polList");
+  var row = document.createElement("div");
+  row.className = "pol-row";
+  var opts = POLS.map(function(p){
+    return '<option value="' + p + '"' + (p === pol ? " selected" : "") + '>' + POL_LABEL[p] + '</option>';
+  }).join("");
+  row.innerHTML =
+    '<select class="p-sel">' + opts + '</select>' +
+    '<input type="number" class="p-ci" min="0" step="0.01" placeholder="如 37.5" value="' + (ci == null ? "" : ci) + '">' +
+    '<input type="number" class="p-c0" min="0" step="0.01" placeholder="如 500" value="' + (c0 == null ? "" : c0) + '">' +
+    '<span class="basis"></span>' +
+    '<span class="pi">—</span>' +
+    '<button class="btn btn-danger" onclick="this.parentNode.remove()">×</button>';
+  list.appendChild(row);
+  var sel = row.querySelector(".p-sel");
+  sel.onchange = function(){ fillLimit(row); };
+  fillLimit(row);
+  return row;
+}
+
+function fillLimit(row) {
+  var p = row.querySelector(".p-sel").value;
+  var lim = LIMITS[p];
+  var c0 = row.querySelector(".p-c0");
+  if (c0.value === "" || c0.dataset.auto === "1") {
+    c0.value = lim.c0;
+    c0.dataset.auto = "1";
+  }
+  row.querySelector(".basis").textContent = lim.basis;
+  c0.oninput = function(){ c0.dataset.auto = "0"; };
+}
+
+function readRows() {
+  var rows = [];
+  document.querySelectorAll("#polList .pol-row").forEach(function(row){
+    var p = row.querySelector(".p-sel").value;
+    var ci = parseFloat(row.querySelector(".p-ci").value);
+    var c0 = parseFloat(row.querySelector(".p-c0").value);
+    rows.push({ pol: p, name: POL_LABEL[p], ci: ci, c0: c0, row: row, basis: row.querySelector(".basis").textContent });
+  });
+  return rows;
+}
+
+function gradeOf(pmax) {
+  if (pmax >= 10) return "一级";
+  if (pmax >= 1) return "二级";
+  return "三级";
+}
+function gradeClass(g) { return g === "一级" ? "grade1" : (g === "二级" ? "grade2" : "grade3"); }
+
+function calculate() {
+  var rows = readRows().filter(function(r){ return !isNaN(r.ci) && !isNaN(r.c0) && r.c0 > 0; });
+  var box = document.getElementById("result");
+  if (rows.length === 0) {
+    box.innerHTML = '<p class="warn">请至少输入一种污染物的 Ci（最大 1 h 地面浓度）和 C0i（1 h 限值），且 C0i 大于 0。</p>';
+    return;
+  }
+  var srcType = document.getElementById("srcType").value === "point" ? "点源" : "面源";
+  var d10 = parseFloat(document.getElementById("d10").value);
+  var upHigh = document.getElementById("upHigh").checked;
+  var upAirport = document.getElementById("upAirport").checked;
+
+  // 逐项 Pi
+  var maxPi = -1, maxName = "";
+  var steps = [];
+  steps.push('<div class="step"><b>第 1 步 · 各污染物占标率</b>　Pi = Ci / C0i × 100%（HJ 2.2—2018 公式 1）</div>');
+  rows.forEach(function(r){
+    var pi = r.ci / r.c0 * 100;
+    r.pi = pi;
+    r.row.querySelector(".pi").textContent = pi.toFixed(2) + "%";
+    if (pi > maxPi) { maxPi = pi; maxName = r.name; }
+    steps.push('<div class="step">' + r.name + '：Pi = ' + r.ci + ' ÷ ' + r.c0 + ' × 100% = <b>' + pi.toFixed(2) + '%</b>　<span class="muted">（' + r.basis + '）</span></div>');
+  });
+  // 未填的行也清掉旧 Pi
+  readRows().forEach(function(r){ if (isNaN(r.pi)) r.row.querySelector(".pi").textContent = "—"; });
+
+  var g0 = gradeOf(maxPi);
+  steps.push('<div class="step"><b>第 2 步 · Pmax</b>　Pmax = max(Pi) = <b>' + maxPi.toFixed(2) + '%</b>（' + maxName + '）</div>');
+  steps.push('<div class="step"><b>第 3 步 · 评价等级（提级前）</b>　按 HJ 2.2—2018 表 2：Pmax ' + maxPi.toFixed(2) + '% ' +
+    (g0 === "一级" ? "≥ 10%" : g0 === "二级" ? "在 1%～10% 之间" : "＜ 1%") +
+    '，为<span class="big ' + gradeClass(g0) + '">' + g0 + '</span></div>');
+
+  var g1 = g0, upNote = "不提级";
+  if (upAirport) { g1 = "一级"; upNote = "枢纽及干线机场项目，评价等级取一级"; }
+  else if (upHigh) {
+    if (g0 === "三级") { g1 = "二级"; upNote = "高耗能多源报告书项目，提级：三级 → 二级"; }
+    else if (g0 === "二级") { g1 = "一级"; upNote = "高耗能多源报告书项目，提级：二级 → 一级"; }
+    else { upNote = "高耗能多源报告书项目，但已为一级，无需再提级"; }
+  }
+  steps.push('<div class="step"><b>第 4 步 · 提级</b>　' + upNote + '。提级后评价等级为 <span class="big ' + gradeClass(g1) + '">' + g1 + '</span></div>');
+
+  var rangeText;
+  if (g1 === "一级") {
+    if (isNaN(d10)) {
+      rangeText = '一级评价需按最远影响距离 D10% 确定范围，请在上方输入 D10%（km）。';
+    } else if (d10 > 25) {
+      rangeText = 'D10% = ' + d10 + ' km ＞ 25 km，评价范围为<span class="big">边长 50 km</span> 的矩形区域（以项目厂址为中心）。';
+    } else if (d10 < 2.5) {
+      rangeText = 'D10% = ' + d10 + ' km ＜ 2.5 km，评价范围为<span class="big">边长 5 km</span> 的矩形区域（以项目厂址为中心）。';
+    } else {
+      rangeText = 'D10% = ' + d10 + ' km（2.5～25 km），评价范围为以项目厂址为中心、自厂界外延 <span class="big">' + d10 + ' km</span> 的矩形区域。';
+    }
+  } else if (g1 === "二级") {
+    rangeText = '二级评价，评价范围为<span class="big">边长 5 km</span> 的矩形区域（以项目厂址为中心）。';
+  } else {
+    rangeText = '三级评价，<span class="big">不设评价范围</span>。';
+  }
+  steps.push('<div class="step"><b>第 5 步 · 评价范围</b>　' + rangeText + '</div>');
+
+  steps.push('<div class="step"><b>结论</b>　源类型：' + srcType + '；Pmax = <b>' + maxPi.toFixed(2) + '%</b>（' + maxName + '）；评价等级（提级前）<b>' + g0 + '</b>，提级后 <b>' + g1 + '</b>；' + rangeText.replace(/<[^>]+>/g, "") + '</div>');
+
+  box.innerHTML = steps.join("");
+  // 保存最近一次结果供导出 Word 用
+  window._last = { srcType: srcType, rows: rows, maxPi: maxPi, maxName: maxName, g0: g0, g1: g1, upNote: upNote, d10: d10, rangeText: rangeText };
+}
+
+function loadCase(n) {
+  document.getElementById("polList").innerHTML = "";
+  document.getElementById("upHigh").checked = false;
+  document.getElementById("upAirport").checked = false;
+  document.getElementById("d10").value = "";
+  if (n === 1) {
+    document.getElementById("srcType").value = "point"; onSrcType();
+    addRow("SO2", 37.5, 500);
+    addRow("NO2", 19.6, 200);
+    var r3 = addRow("PM10", 11.5, 360);
+    r3.querySelector(".basis").textContent = "老师给定：日均 120 × 3 = 360（GB 3095—2012 正确值为日均 150 × 3 = 450，见知识区提示）";
+    r3.querySelector(".p-c0").dataset.auto = "0";
+    document.getElementById("d10").value = 18;
+    document.getElementById("upHigh").checked = true;
+  } else if (n === 2) {
+    document.getElementById("srcType").value = "area"; onSrcType();
+    addRow("TSP", 135, 900);
+    document.getElementById("d10").value = 5;
+  } else {
+    document.getElementById("srcType").value = "point"; onSrcType();
+    addRow("NMHC", 8, 2000);
+  }
+  calculate();
+}
+
+function clearAll() {
+  document.getElementById("polList").innerHTML = "";
+  document.getElementById("d10").value = "";
+  document.getElementById("upHigh").checked = false;
+  document.getElementById("upAirport").checked = false;
+  document.getElementById("result").innerHTML = '<p class="muted">已清空。请重新输入或点一个案例预设。</p>';
+  window._last = null;
+  addRow("SO2", "", "");
+}
+
+function exportWord() {
+  if (!window._last) { alert("请先点“计算”得到结果，再导出 Word。"); return; }
+  var L = window._last;
+  var rowsHtml = L.rows.map(function(r){
+    return "<tr><td>" + r.name + "</td><td>" + r.ci + "</td><td>" + r.c0 + "</td><td>" + r.pi.toFixed(2) + "%</td><td>" + r.basis + "</td></tr>";
+  }).join("");
+  var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="UTF-8"><title>大气评价等级与范围判定计算结果</title></head><body>' +
+    '<h1>大气评价等级与范围判定计算结果</h1>' +
+    '<p>依据：HJ 2.2—2018《环境影响评价技术导则 大气环境》、GB 3095—2012《环境空气质量标准》</p>' +
+    '<p>源类型：' + L.srcType + '</p>' +
+    '<table border="1" cellspacing="0" cellpadding="5"><tr><th>污染物</th><th>Ci（μg/m³）</th><th>C0i（μg/m³）</th><th>Pi</th><th>限值依据</th></tr>' + rowsHtml + '</table>' +
+    '<p>Pmax = ' + L.maxPi.toFixed(2) + '%（' + L.maxName + '）</p>' +
+    '<p>评价等级（提级前）：' + L.g0 + '；提级：' + L.upNote + '；评价等级（提级后）：' + L.g1 + '</p>' +
+    '<p>评价范围：' + L.rangeText.replace(/<[^>]+>/g, "") + '</p>' +
+    '<p>公式：Pi = Ci / C0i × 100%；Pmax = max(Pi)。分级判据：一级 Pmax ≥ 10%，二级 1% ≤ Pmax ＜ 10%，三级 Pmax ＜ 1%。</p>' +
+    '</body></html>';
+  var blob = new Blob(["\ufeff" + html], { type: "application/msword" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "大气评价等级与范围判定计算结果.doc";
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+}
+
+// 初始默认一行
+addRow("SO2", "", "");
+</script>
+</body>
+</html>
