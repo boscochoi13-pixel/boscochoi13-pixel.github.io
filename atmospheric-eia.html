@@ -225,6 +225,7 @@ function addRow(pol, ci, c0) {
     '<label class="fld-label">1 h 浓度限值 C0i（μg/m³，可改）</label>' +
     '<input type="number" class="p-c0" min="0" step="0.01" placeholder="如 500" value="' + (c0 == null ? "" : c0) + '">' +
     '<span class="basis"></span>' +
+    '<label class="fld-label">占标率 Pi</label>' +
     '<span class="pi">—</span>' +
     '<button class="btn btn-danger" onclick="this.parentNode.remove()">×</button>';
   list.appendChild(row);
