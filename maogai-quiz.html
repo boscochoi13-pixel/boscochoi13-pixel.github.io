@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>毛概期末模拟卷</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "PingFang SC","Microsoft YaHei",sans-serif; margin: 0; background: #f2f6f9; color: #222; padding: 0 0 120px; }
+  header { background: #8a1f1f; color: #fff; padding: 26px 18px 20px; text-align: center; }
+  header h1 { margin: 0 0 8px; font-size: 24px; }
+  header p { margin: 4px 0; font-size: 14px; opacity: .92; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 14px; }
+  .card { background: #fff; border: 1px solid #e3d7d7; border-radius: 10px; padding: 16px; margin: 14px 0; }
+  .card h2 { margin: 0 0 6px; font-size: 18px; color: #8a1f1f; }
+  .card .sub { color: #5b6b78; font-size: 13px; margin: 0 0 10px; line-height: 1.7; }
+  .q { border-top: 1px solid #e6edf2; padding: 14px 0 6px; }
+  .q:first-of-type { border-top: none; }
+  .qtitle { font-weight: bold; font-size: 15px; line-height: 1.7; margin-bottom: 10px; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt { display: block; width: 100%; text-align: left; background: #f7fafc; border: 1px solid #cdd9e3; border-radius: 8px; padding: 10px 12px; font-size: 15px; cursor: pointer; line-height: 1.6; }
+  .opt:hover { border-color: #8a1f1f; }
+  .opt.sel { background: #f8e3e3; border-color: #8a1f1f; }
+  .opt.correct { background: #e6f6e8; border-color: #2e9e4f; }
+  .opt.wrong { background: #fdecea; border-color: #d64541; }
+  .opt:disabled { cursor: default; opacity: .95; }
+  .fb { margin: 10px 0 4px; padding: 10px 12px; border-radius: 8px; font-size: 14px; line-height: 1.7; display: none; }
+  .fb.show { display: block; }
+  .fb.good { background: #e6f6e8; border: 1px solid #bfe3c6; }
+  .fb.bad { background: #fdecea; border: 1px solid #f3c1bf; }
+  .fb.neutral { background: #eef4f8; border: 1px solid #cdd9e3; }
+  .fb b { color: #8a1f1f; }
+  .btn { border: none; border-radius: 8px; padding: 10px 18px; font-size: 15px; cursor: pointer; }
+  .btn-primary { background: #8a1f1f; color: #fff; }
+  .btn-ghost { background: #eef4f8; color: #8a1f1f; border: 1px solid #cdd9e3; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  textarea { width: 100%; min-height: 140px; border: 1px solid #cdd9e3; border-radius: 8px; padding: 10px; font-size: 15px; font-family: inherit; line-height: 1.6; }
+  .ref { display: none; margin-top: 10px; padding: 12px; background: #fdf6f6; border: 1px solid #e3c9c9; border-radius: 8px; font-size: 14px; line-height: 1.8; }
+  .ref.show { display: block; }
+  .ref h4 { margin: 0 0 6px; color: #8a1f1f; }
+  .selfrate { display: none; margin-top: 10px; }
+  .selfrate.show { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .selfrate span { font-size: 14px; color: #5b6b78; }
+  .scorebar { position: sticky; top: 0; z-index: 40; background: #fff; border-bottom: 1px solid #e3d7d7; padding: 10px 16px; font-size: 15px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .scorebar b { color: #8a1f1f; }
+  .result { display: none; margin-top: 14px; padding: 16px; background: #e6f6e8; border: 1px solid #bfe3c6; border-radius: 10px; font-size: 15px; line-height: 1.9; }
+  .result.show { display: block; }
+  .muted { color: #5b6b78; font-size: 13px; }
+  @media (max-width: 720px) { header h1 { font-size: 20px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>毛泽东思想和中国特色社会主义理论体系概论 · 期末模拟卷</h1>
+  <p>满分 100 分 · 建议用时 120 分钟 · 闭卷 · 超星线上考试 · 范围：导论 + 第一至八章</p>
+  <p>判断、单选题答完即判 · 多选题勾选后点“确认” · 材料分析、论述题写完后对照参考答案自评</p>
+</header>
+<div class="scorebar"><span>当前得分：<b id="score">0</b> / 100</span><span>已作答：<b id="done">0</b> / 32 题</span><span>判断 <b id="s0">0</b>/20 · 单选 <b id="s1">0</b>/20 · 多选 <b id="s2">0</b>/20 · 材料 <b id="s3">0</b>/20 · 论述 <b id="s4">0</b>/20</span></div>
+<div class="wrap">
+  <div class="card">
+    <h2>答题说明</h2>
+    <p class="sub">一、判断题（每题 2 分，共 20 分）：点“正确”或“错误”立即判分，答对得 2 分，答错得 0 分，并显示解析。<br>
+    二、单选题（每题 2 分，共 20 分）：同上。<br>
+    三、多选题（每题 2 分，共 20 分）：勾选全部你认为正确的选项后点“确认答案”；全部选对得 2 分，少选且无错选得 1 分，错选得 0 分。<br>
+    四、材料分析题（20 分）：读材料后在框里作答，点“查看参考答案”对照要点，然后自评得分。<br>
+    五、论述题（20 分）：同材料分析题，先写后对照参考答案与评分要点自评。<br>
+    做完点页面最下方的“交卷并查看总分”。</p>
+  </div>
+  <div class="card"><h2>一、判断题（每题 2 分，共 20 分）</h2><div id="sec-tf"></div></div>
+  <div class="card"><h2>二、单选题（每题 2 分，共 20 分）</h2><div id="sec-mc"></div></div>
+  <div class="card"><h2>三、多选题（每题 2 分，共 20 分）</h2><p class="sub">少选且无错选得 1 分；选错（多选了错误选项）得 0 分。</p><div id="sec-ms"></div></div>
+  <div class="card"><h2>四、材料分析题（20 分）</h2><div id="sec-ma"></div></div>
+  <div class="card"><h2>五、论述题（20 分）</h2><div id="sec-es"></div></div>
+  <div class="card">
+    <div class="btnrow">
+      <button class="btn btn-primary" onclick="showResult()">交卷并查看总分</button>
+      <button class="btn btn-ghost" onclick="resetAll()">重新开始</button>
+    </div>
+    <div id="finalResult" class="result"></div>
+  </div>
+  <p class="muted" style="text-align:center">本卷为依据 10 页期末复习资料（2023 年版教材标准表述）编写的模拟练习卷，仅供学习自测使用；正式考试以任课教师命题为准。</p>
+</div>
+<script>
+var DATA = {"tf": [{"q": "毛泽东思想是马克思主义中国化时代化的第一个重大理论成果。", "ans": 0, "exp": "毛泽东思想是马克思列宁主义在中国的运用和发展，是被实践证明了的关于中国革命和建设的正确的理论原则和经验总结，是马克思主义中国化时代化的第一个重大理论成果，是中国共产党集体智慧的结晶。"}, {"q": "社会主义初级阶段的主要矛盾仍然是人民日益增长的物质文化需要同落后的社会生产之间的矛盾。", "ans": 1, "exp": "2017年，党的十九大作出新判断：新时代我国社会主要矛盾已经转化为人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。1981年的表述已不再适用。"}, {"q": "“两个结合”是推进马克思主义中国化时代化的根本途径。", "ans": 0, "exp": "把马克思主义基本原理同中国具体实际相结合、同中华优秀传统文化相结合，即“两个结合”，是推进马克思主义中国化时代化的根本途径。"}, {"q": "解放思想是毛泽东思想活的灵魂。", "ans": 1, "exp": "毛泽东思想活的灵魂是实事求是、群众路线、独立自主，其中实事求是是毛泽东思想的基本点，是毛泽东思想的精髓。解放思想是邓小平理论的精髓。"}, {"q": "1945年，党的七大把毛泽东思想确立为党的指导思想。", "ans": 0, "exp": "毛泽东思想成熟于延安时期；1945年，党的七大把毛泽东思想确立为党的指导思想。"}, {"q": "新民主主义革命的道路是城市包围农村、武装夺取政权。", "ans": 1, "exp": "新民主主义革命的道路是农村包围城市、武装夺取政权，内容是土地革命、武装斗争、农村革命根据地建设三者结合。"}, {"q": "1956年底，三大改造基本完成，社会主义基本制度在中国确立。", "ans": 0, "exp": "1956年底，农业、手工业和资本主义工商业的社会主义改造基本完成，社会主义基本制度在中国确立。"}, {"q": "过渡时期总路线“一化三改”中的“一化”是指农业的社会主义改造。", "ans": 1, "exp": "“一化三改”中，“一化”是指社会主义工业化，“三改”是指农业、手工业和资本主义工商业的社会主义改造。"}, {"q": "“发展才是硬道理”是邓小平1992年在南方谈话中提出的。", "ans": 0, "exp": "1992年，邓小平在南方谈话中提出“发展才是硬道理”。发展是党执政兴国的第一要务，发展是解决中国所有问题的关键。"}, {"q": "“科学技术是第一生产力”是毛泽东提出的。", "ans": 1, "exp": "“科学技术是第一生产力”是邓小平1988年提出的。"}], "mc": [{"q": "毛泽东首次提出“马克思主义中国化”是在（　　）", "opts": ["1938年党的六届六中全会", "1945年党的七大", "1956年党的八大", "1978年十一届三中全会"], "ans": 0, "exp": "1938年，毛泽东在党的六届六中全会《论新阶段》中首次提出“马克思主义中国化”。"}, {"q": "党在社会主义初级阶段基本路线中，“一个中心”是指（　　）", "opts": ["以经济建设为中心", "以阶级斗争为中心", "以政治建设为中心", "以文化建设为中心"], "ans": 0, "exp": "党在社会主义初级阶段的基本路线是：领导和团结全国各族人民，以经济建设为中心，坚持四项基本原则，坚持改革开放，自力更生，艰苦创业，为把我国建设成为富强民主文明和谐美丽的社会主义现代化强国而奋斗。核心内容概括为“一个中心、两个基本点”。"}, {"q": "“科学技术是第一生产力”这一论断是（　　）", "opts": ["毛泽东1956年提出", "邓小平1988年提出", "江泽民2000年提出", "胡锦涛2007年提出"], "ans": 1, "exp": "1988年，邓小平提出“科学技术是第一生产力”。战略部署：科教兴国战略（1995年）、人才强国战略（2002年十六大）、创新驱动发展战略（2012年十八大）。"}, {"q": "毛泽东思想活的灵魂中，（　　）是毛泽东思想的基本点、精髓。", "opts": ["群众路线", "独立自主", "实事求是", "解放思想"], "ans": 2, "exp": "毛泽东思想活的灵魂有三个基本方面：实事求是、群众路线、独立自主。其中，实事求是是毛泽东思想的基本点，是毛泽东思想的精髓。"}, {"q": "新民主主义革命的总路线是（　　）", "opts": ["无产阶级领导的，人民大众的，反对帝国主义、封建主义、官僚资本主义的革命", "资产阶级领导的，人民大众的，反对帝国主义、封建主义的革命", "无产阶级领导的，工人阶级的，反对帝国主义的革命", "人民大众的，反对帝国主义、封建主义、官僚资本主义的革命"], "ans": 0, "exp": "新民主主义革命的总路线是：无产阶级领导的，人民大众的，反对帝国主义、封建主义、官僚资本主义的革命。"}, {"q": "社会主义的本质是（　　）", "opts": ["解放生产力，发展生产力，消灭剥削，消除两极分化，最终达到共同富裕", "坚持公有制，坚持按劳分配", "发展生产力，消灭剥削，消除两极分化", "解放生产力，发展生产力，坚持公有制"], "ans": 0, "exp": "社会主义的本质（1992年南方谈话）：解放生产力，发展生产力，消灭剥削，消除两极分化，最终达到共同富裕。"}, {"q": "“三个代表”重要思想的核心是（　　）", "opts": ["坚持与时俱进", "坚持党的先进性", "坚持执政为民", "坚持以人为本"], "ans": 1, "exp": "贯彻“三个代表”要求，关键在坚持与时俱进，核心在坚持党的先进性，本质在坚持执政为民。"}, {"q": "科学发展观的核心立场是（　　）", "opts": ["推动经济社会发展", "以人为本", "全面协调可持续", "统筹兼顾"], "ans": 1, "exp": "科学发展观的科学内涵：第一要义是推动经济社会发展，核心立场是以人为本，基本要求是全面协调可持续，根本方法是统筹兼顾。"}, {"q": "“两个确立”是指（　　）", "opts": ["确立习近平同志党中央的核心、全党的核心地位，确立习近平新时代中国特色社会主义思想的指导地位", "确立党的领导地位，确立社会主义制度", "确立“两个维护”，确立“四个意识”", "确立中国特色社会主义道路，确立中国特色社会主义理论体系"], "ans": 0, "exp": "“两个确立”：确立习近平同志党中央的核心、全党的核心地位，确立习近平新时代中国特色社会主义思想的指导地位。"}, {"q": "从1956年社会主义改造基本完成到基本实现社会主义现代化，至少需要（　　）", "opts": ["几十年时间", "上百年时间", "几百年时间", "十几年时间"], "ans": 1, "exp": "社会主义初级阶段的长期性：从1956年社会主义改造基本完成到基本实现社会主义现代化，至少需要上百年时间。邓小平指出，巩固和发展社会主义制度，需要我们几代人、十几代人，甚至几十代人坚持不懈地努力奋斗。"}], "ms": [{"q": "毛泽东思想活的灵魂包括（　　）", "opts": ["实事求是", "群众路线", "独立自主", "解放思想"], "ans": [0, 1, 2], "exp": "毛泽东思想活的灵魂有三个基本方面：实事求是、群众路线、独立自主。解放思想是邓小平理论的精髓，不是毛泽东思想活的灵魂。"}, {"q": "四项基本原则的内容包括（　　）", "opts": ["坚持社会主义道路", "坚持人民民主专政", "坚持中国共产党的领导", "坚持马克思列宁主义毛泽东思想"], "ans": [0, 1, 2, 3], "exp": "坚持四项基本原则（立国之本）：坚持社会主义道路、坚持人民民主专政、坚持中国共产党的领导、坚持马克思列宁主义毛泽东思想。"}, {"q": "下列属于“十个明确”内容的是（　　）", "opts": ["新时代我国社会主要矛盾是人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾", "全面深化改革总目标是完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化", "党在新时代的强军目标是建设一支听党指挥、能打胜仗、作风优良的人民军队", "坚持以人民为中心"], "ans": [0, 1, 2], "exp": "A、B、C 均属于“十个明确”。D“坚持以人民为中心”属于“十四个坚持”，不是“十个明确”。"}, {"q": "毛泽东思想的主要内容包括（　　）", "opts": ["新民主主义革命理论", "社会主义革命和社会主义建设理论", "革命军队建设和军事战略的理论", "党的建设理论", "资本主义工商业改造理论"], "ans": [0, 1, 2, 3], "exp": "毛泽东思想的主要内容有六个方面：新民主主义革命理论；社会主义革命和社会主义建设理论；革命军队建设和军事战略的理论；政策和策略的理论；思想政治工作和文化工作的理论；党的建设理论。"}, {"q": "新民主主义革命的三大法宝是（　　）", "opts": ["统一战线", "武装斗争", "党的建设", "群众路线", "独立自主"], "ans": [0, 1, 2], "exp": "新民主主义革命的三大法宝是统一战线、武装斗争、党的建设。"}, {"q": "社会主义初级阶段的基本特征包括（　　）", "opts": ["逐步摆脱不发达状态，基本实现社会主义现代化的历史阶段", "由农业国逐步转变为工业化国家的历史阶段", "由自然经济半自然经济占很大比重，逐步转变为经济市场化程度较高的历史阶段", "由贫困人口占很大比重，逐步转变为全体人民比较富裕的历史阶段", "已经实现共同富裕"], "ans": [0, 1, 2, 3], "exp": "社会主义初级阶段的基本特征（十五大报告，九个方面）包括 A、B、C、D 所列；我国仍处于并将长期处于社会主义初级阶段，“已经实现共同富裕”不符合实际。"}, {"q": "判断改革开放得失的“三个有利于”标准是（　　）", "opts": ["是否有利于发展社会主义社会的生产力", "是否有利于增强社会主义国家的综合国力", "是否有利于提高人民的生活水平", "是否有利于坚持四项基本原则", "是否有利于巩固党的领导"], "ans": [0, 1, 2], "exp": "“三个有利于”标准：是否有利于发展社会主义社会的生产力、是否有利于增强社会主义国家的综合国力、是否有利于提高人民的生活水平。"}, {"q": "科学发展观的科学内涵包括（　　）", "opts": ["第一要义是推动经济社会发展", "核心立场是以人为本", "基本要求是全面协调可持续", "根本方法是统筹兼顾", "核心是坚持党的先进性"], "ans": [0, 1, 2, 3], "exp": "科学发展观的科学内涵：第一要义是推动经济社会发展，核心立场是以人为本，基本要求是全面协调可持续，根本方法是统筹兼顾。“核心是坚持党的先进性”是“三个代表”重要思想的表述。"}, {"q": "习近平新时代中国特色社会主义思想的历史地位是（　　）", "opts": ["马克思主义中国化时代化新的飞跃", "新时代党和国家事业发展的根本遵循", "实现中华民族伟大复兴的行动指南", "中国特色社会主义理论体系的开篇之作", "马克思列宁主义的继承和发展"], "ans": [0, 1, 2], "exp": "习近平新时代中国特色社会主义思想的历史地位有三点：马克思主义中国化时代化新的飞跃；新时代党和国家事业发展的根本遵循；实现中华民族伟大复兴的行动指南。D“开篇之作”是邓小平理论的历史地位。"}, {"q": "社会主义建设道路初步探索的意义是（　　）", "opts": ["巩固和发展了社会主义", "为开创中国特色社会主义提供了宝贵经验、理论准备和物质基础", "丰富了科学社会主义的理论和实践", "标志着社会主义基本制度的确立", "标志着中国特色社会主义理论体系的形成"], "ans": [0, 1, 2], "exp": "社会主义建设道路初步探索的意义有三点：巩固和发展了社会主义；为开创中国特色社会主义提供了宝贵经验、理论准备和物质基础；丰富了科学社会主义的理论和实践。"}], "ma": [{"q": "阅读材料，回答问题。<br><br>材料一：1981年，党的十一届六中全会指出，我国社会的主要矛盾是人民日益增长的物质文化需要同落后的社会生产之间的矛盾。<br><br>材料二：2017年，党的十九大作出新判断：新时代我国社会主要矛盾已经转化为人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。同时，党的十九大指出，我国仍处于并将长期处于社会主义初级阶段的基本国情没有变，我国是世界最大发展中国家的国际地位没有变。<br><br>（1）结合材料，说明我国社会主要矛盾发生转化的依据是什么？（2）主要矛盾转化后，为什么说我国仍处于并将长期处于社会主义初级阶段？", "ref": "（1）2017年，党的十九大作出新判断：新时代我国社会主要矛盾已经转化为人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。这是在中国特色社会主义进入新时代的历史方位下作出的判断。经过长期努力，我国社会生产力水平总体上显著提高，社会生产能力在很多方面进入世界前列，“落后的社会生产”已不符合实际；同时人民对美好生活的需要日益广泛，不仅对物质文化生活提出了更高要求，而且在民主、法治、公平、正义、安全、环境等方面的要求日益增长。原有表述已不能准确反映我国社会发展的实际，因此作出新的判断。<br><br>（2）社会主义初级阶段是我国最大的实际、最大的国情。我国仍处于并将长期处于社会主义初级阶段的基本国情没有变，我国是世界最大发展中国家的国际地位没有变。从1956年社会主义改造基本完成到基本实现社会主义现代化，至少需要上百年时间。发展不平衡不充分的问题依然突出。因此，虽然主要矛盾发生了转化，但社会主义初级阶段的国情没有变，必须坚持党在社会主义初级阶段的基本路线，坚持以经济建设为中心，坚持四项基本原则，坚持改革开放。", "points": ["答出2017年十九大新判断的内容（美好生活需要和不平衡不充分的发展）", "说明转化依据：生产力水平显著提高、“落后的社会生产”已不符合实际，人民需要日益广泛", "答出“三个没有变”中与初级阶段相关的两条", "说明初级阶段长期性：从1956年到基本实现现代化至少需要上百年", "结论：主要矛盾转化不等于初级阶段改变，须坚持基本路线"]}], "es": [{"q": "结合“一个中心、两个基本点”的内涵及其关系，论述为什么要坚持党在社会主义初级阶段的基本路线一百年不动摇。", "ref": "（1）我国处于并将长期处于社会主义初级阶段，这是制定路线方针政策的根本依据。社会主义初级阶段是我国最大的实际、最大的国情；从1956年社会主义改造基本完成到基本实现社会主义现代化，至少需要上百年时间。初级阶段的长期性决定了基本路线要管一百年，邓小平指出“坚持党的基本路线一百年不动摇”。<br><br>（2）“一个中心”是兴国之要。以经济建设为中心，是由社会主义初级阶段的主要矛盾和根本任务决定的；发展是解决我国一切问题的基础和关键，发展是解决中国所有问题的关键。只有通过发展才能解决主要矛盾、增强综合国力、改善人民生活、巩固社会主义制度。<br><br>（3）“两个基本点”：四项基本原则是立国之本，包括坚持社会主义道路、坚持人民民主专政、坚持中国共产党的领导、坚持马克思列宁主义毛泽东思想；改革开放是强国之路，改革是社会主义制度的自我完善和发展，是中国的第二次革命，开放也是改革。坚持四项基本原则，坚持改革开放，都是为了更好地解放和发展生产力、更好地推动经济建设。<br><br>（4）“一个中心、两个基本点”是一个有机整体，相互贯通、相互依存、不可分割。以经济建设为中心是兴国之要，四项基本原则是立国之本，改革开放是强国之路。只有坚持基本路线一百年不动摇，才能把我国建设成为富强民主文明和谐美丽的社会主义现代化强国。", "points": ["答出初级阶段长期性是根本依据（至少上百年）", "讲清“一个中心”的内涵与原因（兴国之要、主要矛盾与根本任务决定）", "讲清“两个基本点”的内涵（立国之本、强国之路）", "讲清三者关系：有机整体、相互贯通、相互依存、不可分割", "结论落到坚持基本路线一百年不动摇"]}]};
+var score = {tf:0, mc:0, ms:0, ma:0, es:0};
+var done = {tf:{}, mc:{}, ms:{}, ma:{}, es:{}};
+var LETTERS = ["A","B","C","D","E"];
+function el(id){ return document.getElementById(id); }
+function updateBar(){
+  var total = score.tf + score.mc + score.ms + score.ma + score.es;
+  el("score").textContent = total;
+  var n = Object.keys(done.tf).length + Object.keys(done.mc).length + Object.keys(done.ms).length + Object.keys(done.ma).length + Object.keys(done.es).length;
+  el("done").textContent = n;
+  el("s0").textContent = score.tf; el("s1").textContent = score.mc; el("s2").textContent = score.ms;
+  el("s3").textContent = score.ma; el("s4").textContent = score.es;
+}
+function renderTF(){
+  var html = "";
+  DATA.tf.forEach(function(item, i){
+    html += '<div class="q" id="tf'+i+'"><div class="qtitle">'+(i+1)+'．'+item.q+'</div><div class="opts">'
+      + '<button class="opt" onclick="answerTF('+i+',0,this)">正确</button>'
+      + '<button class="opt" onclick="answerTF('+i+',1,this)">错误</button>'
+      + '</div><div class="fb" id="fb-tf'+i+'"></div></div>';
+  });
+  el("sec-tf").innerHTML = html;
+}
+function answerTF(i, j, btn){
+  if (done.tf[i] !== undefined) return;
+  var item = DATA.tf[i];
+  var box = el("tf"+i);
+  var btns = box.querySelectorAll(".opt");
+  btns.forEach(function(b){ b.disabled = true; });
+  var fb = el("fb-tf"+i);
+  if (j === item.ans) {
+    btn.classList.add("correct");
+    score.tf += 2;
+    fb.className = "fb show good";
+    fb.innerHTML = "<b>✓ 答对了，得 2 分。</b><br>【解析】"+item.exp;
+  } else {
+    btn.classList.add("wrong");
+    btns[item.ans].classList.add("correct");
+    fb.className = "fb show bad";
+    fb.innerHTML = "<b>✗ 答错了，得 0 分。正确答案是“"+(item.ans===0?"正确":"错误")+"”。</b><br>【解析】"+item.exp;
+  }
+  done.tf[i] = true; updateBar();
+}
+function renderMC(){
+  var html = "";
+  DATA.mc.forEach(function(item, i){
+    html += '<div class="q" id="mc'+i+'"><div class="qtitle">'+(i+1)+'．'+item.q+'</div><div class="opts">';
+    item.opts.forEach(function(o, j){
+      html += '<button class="opt" onclick="answerMC('+i+','+j+',this)">'+LETTERS[j]+'．'+o+'</button>';
+    });
+    html += '</div><div class="fb" id="fb-mc'+i+'"></div></div>';
+  });
+  el("sec-mc").innerHTML = html;
+}
+function answerMC(i, j, btn){
+  if (done.mc[i] !== undefined) return;
+  var item = DATA.mc[i];
+  var box = el("mc"+i);
+  var btns = box.querySelectorAll(".opt");
+  btns.forEach(function(b){ b.disabled = true; });
+  var fb = el("fb-mc"+i);
+  if (j === item.ans) {
+    btn.classList.add("correct");
+    score.mc += 2;
+    fb.className = "fb show good";
+    fb.innerHTML = "<b>✓ 答对了，得 2 分。</b><br>【解析】"+item.exp;
+  } else {
+    btn.classList.add("wrong");
+    btns[item.ans].classList.add("correct");
+    fb.className = "fb show bad";
+    fb.innerHTML = "<b>✗ 答错了，得 0 分。正确答案是 "+LETTERS[item.ans]+"。</b><br>【解析】"+item.exp;
+  }
+  done.mc[i] = true; updateBar();
+}
+function renderMS(){
+  var html = "";
+  DATA.ms.forEach(function(item, i){
+    html += '<div class="q" id="ms'+i+'"><div class="qtitle">'+(i+1)+'．'+item.q+'</div><div class="opts">';
+    item.opts.forEach(function(o, j){
+      html += '<button class="opt" onclick="toggleMS('+i+','+j+',this)">'+LETTERS[j]+'．'+o+'</button>';
+    });
+    html += '</div><div class="btnrow"><button class="btn btn-primary" onclick="checkMS('+i+')">确认答案</button></div><div class="fb" id="fb-ms'+i+'"></div></div>';
+  });
+  el("sec-ms").innerHTML = html;
+}
+var msSel = {};
+function toggleMS(i, j, btn){
+  if (done.ms[i] !== undefined) return;
+  msSel[i] = msSel[i] || {};
+  if (msSel[i][j]) { delete msSel[i][j]; btn.classList.remove("sel"); }
+  else { msSel[i][j] = true; btn.classList.add("sel"); }
+}
+function checkMS(i){
+  if (done.ms[i] !== undefined) return;
+  var item = DATA.ms[i];
+  var sel = Object.keys(msSel[i] || {}).map(Number).sort();
+  var ans = item.ans.slice().sort();
+  var box = el("ms"+i);
+  var btns = box.querySelectorAll(".opt");
+  btns.forEach(function(b){ b.disabled = true; });
+  ans.forEach(function(a){ btns[a].classList.add("correct"); });
+  var wrong = sel.some(function(s){ return ans.indexOf(s) === -1; });
+  var full = !wrong && sel.length === ans.length;
+  var partial = !wrong && sel.length > 0 && sel.length < ans.length;
+  var fb = el("fb-ms"+i);
+  var ansText = ans.map(function(a){ return LETTERS[a]; }).join("、");
+  if (full) {
+    score.ms += 2;
+    fb.className = "fb show good";
+    fb.innerHTML = "<b>✓ 全部选对，得 2 分。正确答案是 "+ansText+"。</b><br>【解析】"+item.exp;
+  } else if (partial) {
+    score.ms += 1;
+    fb.className = "fb show neutral";
+    fb.innerHTML = "<b>少选了，得 1 分。正确答案是 "+ansText+"。</b><br>【解析】"+item.exp;
+  } else {
+    sel.forEach(function(s){ if (ans.indexOf(s) === -1) btns[s].classList.add("wrong"); });
+    fb.className = "fb show bad";
+    fb.innerHTML = "<b>✗ 答错了，得 0 分。正确答案是 "+ansText+"。</b><br>【解析】"+item.exp;
+  }
+  done.ms[i] = true; updateBar();
+}
+function renderEssay(kind, secId, full, selfOpts){
+  var html = "";
+  DATA[kind].forEach(function(item, i){
+    html += '<div class="q" id="'+kind+i+'"><div class="qtitle">'+(i+1)+'．'+item.q+'（'+full+' 分）</div>'
+      + '<textarea id="ta-'+kind+i+'" placeholder="在这里写出你的答案……"></textarea>'
+      + '<div class="btnrow"><button class="btn btn-primary" onclick="showRef(\''+kind+'\','+i+')">查看参考答案</button></div>'
+      + '<div class="ref" id="ref-'+kind+i+'"><h4>参考答案</h4>'+item.ref
+      + '<h4 style="margin-top:10px">评分要点</h4><ul style="margin:4px 0;padding-left:20px">'+item.points.map(function(p){ return "<li>"+p+"</li>"; }).join("")+'</ul></div>'
+      + '<div class="selfrate" id="sr-'+kind+i+'"><span>对照参考答案，给自己打分：</span>'
+      + selfOpts.map(function(o){ return '<button class="btn btn-ghost" onclick="rateEssay(\''+kind+'\','+i+','+o[0]+',this)">'+o[1]+'</button>'; }).join("")
+      + '</div></div>';
+  });
+  el(secId).innerHTML = html;
+}
+function showRef(kind, i){
+  el("ref-"+kind+i).classList.add("show");
+  el("sr-"+kind+i).classList.add("show");
+}
+function rateEssay(kind, i, pts, btn){
+  if (done[kind][i] !== undefined) return;
+  score[kind] += pts;
+  done[kind][i] = pts;
+  var box = el("sr-"+kind+i);
+  box.querySelectorAll("button").forEach(function(b){ b.disabled = true; });
+  btn.style.background = "#8a1f1f"; btn.style.color = "#fff";
+  updateBar();
+}
+function showResult(){
+  var total = score.tf + score.mc + score.ms + score.ma + score.es;
+  var n = Object.keys(done.tf).length + Object.keys(done.mc).length + Object.keys(done.ms).length + Object.keys(done.ma).length + Object.keys(done.es).length;
+  var msg = total >= 90 ? "优秀！知识点掌握得很扎实。" : total >= 80 ? "良好，个别薄弱点再对照解析过一遍。" : total >= 60 ? "及格，错题的解析值得认真看一看。" : "还没达到及格线，建议对照解析把错题涉及的章节重新看一遍。";
+  var r = el("finalResult");
+  r.className = "result show";
+  r.innerHTML = "<b>总分：" + total + " / 100</b>（已作答 " + n + " / 32 题）<br>"
+    + "判断题：" + score.tf + " / 20　单选题：" + score.mc + " / 20　多选题：" + score.ms + " / 20　材料分析：" + score.ma + " / 20　论述题：" + score.es + " / 20<br>" + msg
+    + (n < 32 ? "<br>提示：还有 " + (32 - n) + " 道题没做，分数只统计了已作答的部分。" : "");
+  r.scrollIntoView({behavior:"smooth"});
+}
+function resetAll(){
+  score = {tf:0, mc:0, ms:0, ma:0, es:0};
+  done = {tf:{}, mc:{}, ms:{}, ma:{}, es:{}};
+  msSel = {};
+  renderTF(); renderMC(); renderMS();
+  renderEssay("ma","sec-ma",20,[[20,"满分 20 分"],[10,"部分 10 分"],[0,"0 分"]]);
+  renderEssay("es","sec-es",20,[[20,"满分 20 分"],[10,"部分 10 分"],[0,"0 分"]]);
+  el("finalResult").className = "result"; el("finalResult").innerHTML = "";
+  updateBar();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+renderTF(); renderMC(); renderMS();
+renderEssay("ma","sec-ma",20,[[20,"满分 20 分"],[10,"部分 10 分"],[0,"0 分"]]);
+renderEssay("es","sec-es",20,[[20,"满分 20 分"],[10,"部分 10 分"],[0,"0 分"]]);
+updateBar();
+</script>
+</body>
+</html>
