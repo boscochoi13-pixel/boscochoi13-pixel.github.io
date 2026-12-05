@@ -98,7 +98,7 @@
   <div class="btnrow">
     <button class="btn btn-ghost" onclick="addRow()">＋ 添加一种污染物</button>
   </div>
-  <div class="hint">限值默认取 GB 3095 二级（项目位于二类区）。无 1 h 限值的污染物，工具按 HJ 2.2—2018 规定自动折算：仅有 8 h 限值按 2 倍、仅有日均限值按 3 倍、仅有年均限值按 6 倍折算为 1 h 限值。C0i 一栏可手动修改（如老师给定参数与标准不同）。</div>
+  <div class="hint">限值默认按所选功能区取 GB 3095 一级/二级（默认二类区）。无 1 h 限值的污染物，工具按 HJ 2.2—2018 规定自动折算：仅有 8 h 限值按 2 倍、仅有日均限值按 3 倍、仅有年均限值按 6 倍折算为 1 h 限值。C0i 一栏可手动修改（如老师给定参数与标准不同）。</div>
 
   <h3>评价范围参数</h3>
   <div class="row">
@@ -109,8 +109,8 @@
     </div>
     <div class="field">
       <label>环境空气功能区</label>
-      <select id="zone"><option value="2">二类区（用二级限值）</option><option value="1">一类区（用一级限值）</option></select>
-      <small>一类区应选用一级浓度限值；本工具内置为二级限值</small>
+      <select id="zone" onchange="onZoneChange()"><option value="2">二类区（用二级限值）</option><option value="1">一类区（用一级限值）</option></select>
+      <small>切到一类区后，已自动填入的限值会跟着换成一级限值；手动改过的限值不变</small>
     </div>
   </div>
 
@@ -189,11 +189,13 @@
     <tr><td>O3</td><td>200</td><td class="left">GB 3095 二级 1 h 限值（直接采用；8 h 限值 160 × 2 = 320 备用）</td></tr>
     <tr><td>NMHC（非甲烷总烃）</td><td>2000</td><td class="left">HJ 2.2—2018 附录 D /《大气污染物综合排放标准详解》1 h 参考限值</td></tr>
   </table>
+  <p style="font-size:14px;">一类区（一级限值）对照：SO2 1 h 150、NO2 1 h 200、PM10 1 h 150（日均一级 50 × 3）、PM2.5 1 h 105（日均一级 35 × 3）、TSP 1 h 360（日均一级 120 × 3）、CO 1 h 10000、O3 1 h 160、NMHC 2000（μg/m³）。在上方“环境空气功能区”切到一类区后，工具自动按一级限值填入；三个案例预设均为二类区参数，点案例时会切回二类区。</p>
   <div class="warn"><b>注意（核查发现）：</b>作业任务书案例一称“PM10 日平均二级限值 120 μg/m³，3 倍折算为 360 μg/m³”。经核对 GB 3095—2012，PM10 日均二级限值实为 <b>150 μg/m³</b>（120 是 TSP 的日均一级限值），正确折算的 1 h 限值为 <b>450 μg/m³</b>，对应占标率 2.56%（不是 3.19%）。本工具内置限值按 GB 3095—2012 取 450；“案例一”预设为与老师给定参数一致仍取 360，以便工具输出与手算对照，差异不影响本案例的 Pmax（仍为 NO2 的 9.80%）、评价等级与评价范围结论。详见验证报告“差异分析”。</div>
   <p class="muted">依据：HJ 2.2—2018《环境影响评价技术导则 大气环境》（2018-12-01 实施）；GB 3095—2012《环境空气质量标准》。本工具为教学计算工具，估算模型浓度（Ci）由老师给定或 AERSCREEN 等估算模型算得，不由本工具计算。</p>
 </div>
 </div>
 <script>
+// ---- 内置 1 h 限值（GB 3095 二级；NMHC 用 HJ 2.2 附录 D），单位 μg/m3 ----
 // ---- 内置 1 h 限值（GB 3095 二级；NMHC 用 HJ 2.2 附录 D），单位 μg/m3 ----
 var LIMITS = {
   "SO2":  { c0: 500,   basis: "GB 3095 二级 1 h 限值（直接采用）" },
@@ -206,6 +208,18 @@ var LIMITS = {
   "NMHC": { c0: 2000,  basis: "HJ 2.2—2018 附录 D 1 h 参考限值" },
   "custom": { c0: "",   basis: "自定义：请自行输入 1 h 限值并注明依据" }
 };
+var LIMITS1 = {
+  "SO2":  { c0: 150,   basis: "GB 3095 一级 1 h 限值（直接采用）" },
+  "NO2":  { c0: 200,   basis: "GB 3095 一级 1 h 限值（直接采用，与二级相同）" },
+  "PM10": { c0: 150,   basis: "无 1 h 限值；日均一级 50 × 3 倍折算" },
+  "PM2.5":{ c0: 105,   basis: "无 1 h 限值；日均一级 35 × 3 倍折算" },
+  "TSP":  { c0: 360,   basis: "无 1 h 限值；日均一级 120 × 3 倍折算" },
+  "CO":   { c0: 10000, basis: "GB 3095 一级 1 h 限值 10 mg/m³（= 10000 μg/m³，与二级相同）" },
+  "O3":   { c0: 160,   basis: "GB 3095 一级 1 h 限值（直接采用）" },
+  "NMHC": { c0: 2000,  basis: "HJ 2.2—2018 附录 D 1 h 参考限值（一、二类区相同）" },
+  "custom": { c0: "",   basis: "自定义：请自行输入 1 h 限值并注明依据" }
+};
+function limitsForZone() { return document.getElementById("zone").value === "1" ? LIMITS1 : LIMITS; }
 var POLS = ["SO2","NO2","PM10","PM2.5","TSP","CO","O3","NMHC","custom"];
 var POL_LABEL = { "SO2":"SO2（二氧化硫）", "NO2":"NO2（二氧化氮）", "PM10":"PM10（可吸入颗粒物）", "PM2.5":"PM2.5（细颗粒物）", "TSP":"TSP（总悬浮颗粒物）", "CO":"CO（一氧化碳）", "O3":"O3（臭氧）", "NMHC":"NMHC（非甲烷总烃）", "custom":"自定义污染物" };
 
@@ -217,6 +231,14 @@ function onSrcType() {
     : "面源：无组织排放，污染物在厂区内逸散、无固定排气筒，如露天煤场、堆场扬尘、车间无组织逸散。";
 }
 
+function onZoneChange() {
+  // 切换功能区时，只刷新“自动填入”的限值（手动改过的 C0i 不动）
+  document.querySelectorAll("#polList .pol-row").forEach(function(row){
+    var c0 = row.querySelector(".p-c0");
+    if (c0.dataset.auto === "1" || c0.value === "") { c0.dataset.auto = "1"; fillLimit(row); }
+  });
+}
+
 function addRow(pol, ci, c0) {
   var list = document.getElementById("polList");
   var row = document.createElement("div");
@@ -225,6 +247,7 @@ function addRow(pol, ci, c0) {
     return '<option value="' + p + '"' + (p === pol ? " selected" : "") + '>' + POL_LABEL[p] + '</option>';
   }).join("");
   row.innerHTML =
+    '<label class="fld-label">污染物</label>' +
     '<select class="p-sel">' + opts + '</select>' +
     '<label class="fld-label">最大 1 h 地面浓度 Ci（μg/m³）</label>' +
     '<input type="number" class="p-ci" min="0" step="0.01" placeholder="如 37.5" value="' + (ci == null ? "" : ci) + '">' +
@@ -238,12 +261,17 @@ function addRow(pol, ci, c0) {
   var sel = row.querySelector(".p-sel");
   sel.onchange = function(){ fillLimit(row); };
   fillLimit(row);
+  // 预设值若与当前功能区的标准限值一致，仍视为自动填入（切功能区、换污染物时跟随刷新）；与标准不同的是老师给定值，不自动改
+  var c0el = row.querySelector(".p-c0");
+  if (c0 != null && c0 !== "") {
+    c0el.dataset.auto = (parseFloat(c0) === limitsForZone()[pol].c0) ? "1" : "0";
+  }
   return row;
 }
 
 function fillLimit(row) {
   var p = row.querySelector(".p-sel").value;
-  var lim = LIMITS[p];
+  var lim = limitsForZone()[p];
   var c0 = row.querySelector(".p-c0");
   if (c0.value === "" || c0.dataset.auto === "1") {
     c0.value = lim.c0;
@@ -262,6 +290,14 @@ function readRows() {
     rows.push({ pol: p, name: POL_LABEL[p], ci: ci, c0: c0, row: row, basis: row.querySelector(".basis").textContent });
   });
   return rows;
+}
+
+function inputFingerprint() {
+  var parts = [document.getElementById("srcType").value, document.getElementById("zone").value,
+    document.getElementById("d10").value,
+    document.getElementById("upHigh").checked, document.getElementById("upAirport").checked];
+  readRows().forEach(function(r){ parts.push(r.pol + "=" + r.ci + "/" + r.c0); });
+  return parts.join("|");
 }
 
 function gradeOf(pmax) {
@@ -346,12 +382,13 @@ function calculate() {
   steps.push('<div class="step"><b>结论</b>　源类型：' + srcType + '；Pmax = <b>' + maxPi.toFixed(2) + '%</b>（' + maxName + '）；评价等级（提级前）<b>' + g0 + '</b>，提级后 <b>' + g1 + '</b>；' + rangeText.replace(/<[^>]+>/g, "") + '</div>');
 
   box.innerHTML = steps.join("");
-  // 保存最近一次结果供导出 Word 用
-  window._last = { srcType: srcType, rows: rows, maxPi: maxPi, maxName: maxName, g0: g0, g1: g1, upNote: upNote, d10: d10, rangeText: rangeText };
+  // 保存最近一次结果供导出 Word 用（附输入指纹，导出时核对输入是否改过）
+  window._last = { srcType: srcType, rows: rows, maxPi: maxPi, maxName: maxName, g0: g0, g1: g1, upNote: upNote, d10: d10, rangeText: rangeText, fp: inputFingerprint() };
   setSticky(false);
 }
 
 function loadCase(n) {
+  document.getElementById("zone").value = "2"; // 三个案例均为二类区参数，点案例时切回二类区
   document.getElementById("polList").innerHTML = "";
   document.getElementById("upHigh").checked = false;
   document.getElementById("upAirport").checked = false;
@@ -389,6 +426,7 @@ function clearAll() {
 
 function exportWord() {
   if (!window._last) { alert("请先点“计算”得到结果，再导出 Word。"); return; }
+  if (window._last.fp !== inputFingerprint()) { alert("输入已改动（浓度、限值、功能区、D10% 或提级选项变了），现在导出会是上次计算的旧结果。请先点“计算”重新算一遍，再导出。"); return; }
   var L = window._last;
   var rowsHtml = L.rows.map(function(r){
     return "<tr><td>" + r.name + "</td><td>" + r.ci + "</td><td>" + r.c0 + "</td><td>" + r.pi.toFixed(2) + "%</td><td>" + r.basis + "</td></tr>";
