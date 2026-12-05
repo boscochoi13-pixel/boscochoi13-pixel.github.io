@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>毛概必背句抽背卡</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f4f1ea; color: #2b2b2b; min-height: 100vh; padding: 16px; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 22px; text-align: center; margin: 8px 0 4px; }
+  .sub { text-align: center; color: #777; font-size: 13px; margin-bottom: 14px; }
+  .bar { height: 8px; background: #e2ddd2; border-radius: 4px; overflow: hidden; margin-bottom: 6px; }
+  .bar > div { height: 100%; background: #b03a2e; width: 0%; transition: width .3s; }
+  .stat { display: flex; justify-content: space-between; font-size: 13px; color: #666; margin-bottom: 14px; }
+  .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.08); padding: 26px 22px; min-height: 300px; display: flex; flex-direction: column; }
+  .tag { font-size: 12px; color: #b03a2e; font-weight: 600; margin-bottom: 12px; }
+  .q { font-size: 20px; font-weight: 600; line-height: 1.55; }
+  .hint { margin-top: auto; padding-top: 18px; color: #999; font-size: 13px; text-align: center; }
+  .a { font-size: 17px; line-height: 1.8; white-space: pre-wrap; word-break: break-word; }
+  .btns { display: flex; gap: 12px; margin-top: 16px; }
+  button { flex: 1; border: none; border-radius: 10px; padding: 15px 8px; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .show { background: #b03a2e; color: #fff; width: 100%; }
+  .know { background: #2e7d4f; color: #fff; }
+  .dont { background: #fff; color: #b03a2e; border: 2px solid #b03a2e; }
+  .tools { display: flex; gap: 10px; margin-top: 12px; }
+  .tools button { background: #e9e4d8; color: #555; font-size: 14px; padding: 11px 6px; font-weight: 500; }
+  .done { text-align: center; padding: 30px 10px; }
+  .done .big { font-size: 24px; font-weight: 700; margin-bottom: 10px; }
+  .done p { color: #666; line-height: 1.7; font-size: 15px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>毛概必背句抽背卡</h1>
+  <div class="sub">闭卷考 · 导论 + 第一至八章 · 先自己背，再翻卡对答案</div>
+  <div class="bar"><div id="fill"></div></div>
+  <div class="stat"><span id="pos"></span><span id="score"></span></div>
+
+  <div class="card" id="card">
+    <div class="tag" id="tag"></div>
+    <div class="q" id="q"></div>
+    <div class="a hidden" id="a"></div>
+    <div class="hint" id="hint">心里默背一遍，再点下面看答案</div>
+  </div>
+
+  <div class="btns" id="showRow"><button class="show" id="showBtn">看答案</button></div>
+  <div class="btns hidden" id="markRow">
+    <button class="dont" id="dontBtn">还没会</button>
+    <button class="know" id="knowBtn">会了</button>
+  </div>
+
+  <div class="card done hidden" id="doneCard">
+    <div class="big" id="doneTitle"></div>
+    <p id="doneText"></p>
+  </div>
+
+  <div class="tools">
+    <button id="shuffleBtn">打乱顺序</button>
+    <button id="reviewBtn">只抽还没会的</button>
+    <button id="resetBtn">从头再来</button>
+  </div>
+</div>
+
+<script>
+var CARDS = [
+ {t:"导论 · 一级", q:"马克思主义中国化时代化的科学内涵是什么？", a:"马克思主义中国化时代化，就是立足中国国情和时代特点，把马克思主义基本原理同中国具体实际相结合、同中华优秀传统文化相结合，不断推进理论创新。"},
+ {t:"导论 · 一级", q:"「两个结合」是什么？谁、什么时候提出「马克思主义中国化」和「两个结合」？", a:"「两个结合」是推进马克思主义中国化时代化的根本途径。\n1938 年，毛泽东在党的六届六中全会《论新阶段》中首次提出「马克思主义中国化」。\n2021 年，习近平在庆祝中国共产党成立 100 周年大会上首次提出「两个结合」。"},
+ {t:"第一章 · 一级", q:"毛泽东思想的科学含义（定义）是什么？", a:"毛泽东思想是马克思列宁主义在中国的运用和发展，是被实践证明了的关于中国革命和建设的正确的理论原则和经验总结，是马克思主义中国化时代化的第一个重大理论成果，是中国共产党集体智慧的结晶。"},
+ {t:"第一章 · 一级", q:"毛泽东思想活的灵魂是什么？精髓是什么？", a:"毛泽东思想活的灵魂是贯穿于六个方面主要内容的立场、观点、方法，有三个基本方面：实事求是、群众路线、独立自主。\n其中，实事求是是毛泽东思想的基本点，是毛泽东思想的精髓。"},
+ {t:"第一章 · 一级", q:"毛泽东思想的主要内容有哪六个方面？", a:"1、 新民主主义革命理论；\n2、 社会主义革命和社会主义建设理论；\n3、 革命军队建设和军事战略的理论；\n4、 政策和策略的理论；\n5、 思想政治工作和文化工作的理论；\n6、 党的建设理论。"},
+ {t:"第一章 · 一级", q:"毛泽东思想的历史地位有哪三点？", a:"1、 马克思主义中国化时代化的第一个重大理论成果；\n2、 中国革命和建设的科学指南；\n3、 中国共产党和中国人民的宝贵精神财富。"},
+ {t:"第四章 · 一级", q:"《论十大关系》的基本方针是什么？它标志着什么？", a:"基本方针：调动一切积极因素为社会主义事业服务。\n《论十大关系》（1956 年 4 月）标志着党探索中国社会主义建设道路的开始。"},
+ {t:"第四章 · 一级", q:"社会主义社会的两类矛盾是什么？分别用什么方法解决？", a:"社会主义社会存在两类不同性质的矛盾：敌我矛盾（对抗性矛盾，用专政的方法解决）和人民内部矛盾（非对抗性矛盾，用民主的方法解决）。\n处理人民内部矛盾的方法：「团结—批评—团结」。"},
+ {t:"第四章 · 一级", q:"社会主义建设道路初步探索的意义有哪三点？", a:"1、 巩固和发展了社会主义；\n2、 为开创中国特色社会主义提供了宝贵经验、理论准备和物质基础；\n3、 丰富了科学社会主义的理论和实践。"},
+ {t:"第二章 · 二级", q:"新民主主义革命的总路线是什么？", a:"无产阶级领导的，人民大众的，反对帝国主义、封建主义、官僚资本主义的革命。"},
+ {t:"第二章 · 二级", q:"新民主主义革命的三大法宝是什么？", a:"统一战线、武装斗争、党的建设。"},
+ {t:"第二章 · 二级", q:"新民主主义革命的道路是什么？内容包括哪三者结合？", a:"农村包围城市、武装夺取政权。\n内容是土地革命、武装斗争、农村革命根据地建设三者结合。"},
+ {t:"第三章 · 二级", q:"过渡时期总路线「一化三改」的内容是什么？", a:"「一化三改」——社会主义工业化，农业、手工业和资本主义工商业的社会主义改造。"},
+ {t:"第五章 · 一级", q:"社会主义初级阶段的含义是什么？（含两层含义）", a:"社会主义初级阶段，不是泛指任何国家进入社会主义都会经历的起始阶段，而是特指我国在生产力落后、商品经济不发达条件下建设社会主义必然要经历的特定阶段。\n两层含义：一是我国社会已经是社会主义社会，必须坚持而不能离开社会主义；二是我国的社会主义社会还处在初级阶段，必须从这个实际出发，而不能超越这个阶段。"},
+ {t:"第五章 · 一级", q:"社会主义初级阶段的长期性怎么表述？", a:"从 1956 年社会主义改造基本完成到基本实现社会主义现代化，至少需要上百年时间。"},
+ {t:"第五章 · 一级", q:"社会主要矛盾的新旧表述分别是什么？（1981 年 vs 2017 年）", a:"1981 年，党的十一届六中全会表述：人民日益增长的物质文化需要同落后的社会生产之间的矛盾。\n2017 年，党的十九大作出新判断：新时代我国社会主要矛盾已经转化为人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。"},
+ {t:"第五章 · 一级", q:"党在社会主义初级阶段的基本路线全文是什么？", a:"领导和团结全国各族人民，以经济建设为中心，坚持四项基本原则，坚持改革开放，自力更生，艰苦创业，为把我国建设成为富强民主文明和谐美丽的社会主义现代化强国而奋斗。"},
+ {t:"第五章 · 一级", q:"四项基本原则的内容是什么？它是什么之本？", a:"坚持社会主义道路、坚持人民民主专政、坚持中国共产党的领导、坚持马克思列宁主义毛泽东思想。\n四项基本原则是立国之本。"},
+ {t:"第五章 · 一级", q:"「一个中心」与「两个基本点」的关系是什么？", a:"「一个中心」、「两个基本点」是一个有机整体，相互贯通、相互依存、不可分割。\n以经济建设为中心是兴国之要，四项基本原则是立国之本，改革开放是强国之路。\n坚持四项基本原则，坚持改革开放，都是为了更好地解放和发展生产力、更好地推动经济建设。"},
+ {t:"第五章 · 一级", q:"「发展才是硬道理」是谁、什么时候提出的？发展的重要性怎么表述？", a:"1992 年，邓小平在南方谈话中提出「发展才是硬道理」。\n发展是解决中国所有问题的关键，是解决我国一切问题的基础和关键。"},
+ {t:"第五章 · 一级", q:"「科学技术是第一生产力」是谁、什么时候提出的？", a:"1988 年，邓小平提出「科学技术是第一生产力」。"},
+ {t:"第五章 · 二级", q:"社会主义的本质是什么？", a:"解放生产力，发展生产力，消灭剥削，消除两极分化，最终达到共同富裕。"},
+ {t:"第六章 · 二级", q:"「三个代表」重要思想的科学内涵是什么？核心和本质是什么？", a:"中国共产党必须始终代表中国先进生产力的发展要求，始终代表中国先进文化的前进方向，始终代表中国最广大人民的根本利益。\n核心是坚持党的先进性，本质是坚持执政为民。"},
+ {t:"第七章 · 二级", q:"科学发展观的科学内涵是什么？", a:"第一要义是推动经济社会发展，核心立场是以人为本，基本要求是全面协调可持续，根本方法是统筹兼顾。"},
+ {t:"第八章 · 二级", q:"「两个确立」的内容是什么？", a:"确立习近平同志党中央的核心、全党的核心地位，确立习近平新时代中国特色社会主义思想的指导地位。"},
+ {t:"第八章 · 二级", q:"「十个明确」的内容是什么？", a:"1、 中国特色社会主义最本质的特征是中国共产党领导，中国特色社会主义制度的最大优势是中国共产党领导，中国共产党是最高政治领导力量；\n2、 总任务是实现社会主义现代化和中华民族伟大复兴，分两步走在本世纪中叶建成富强民主文明和谐美丽的社会主义现代化强国，以中国式现代化推进中华民族伟大复兴；\n3、 新时代我国社会主要矛盾是人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾；\n4、 总体布局是「五位一体」、战略布局是「四个全面」；\n5、 全面深化改革总目标是完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化；\n6、 全面推进依法治国总目标是建设中国特色社会主义法治体系、建设社会主义法治国家；\n7、 坚持和完善社会主义基本经济制度，使市场在资源配置中起决定性作用，更好发挥政府作用，贯彻新发展理念，构建新发展格局，推动高质量发展，统筹发展和安全；\n8、 党在新时代的强军目标是建设一支听党指挥、能打胜仗、作风优良的人民军队，把人民军队建设成为世界一流军队；\n9、 中国特色大国外交要服务民族复兴、促进人类进步，推动建设新型国际关系，推动构建人类命运共同体；\n10、 全面从严治党的战略方针，提出新时代党的建设总要求，以伟大自我革命引领伟大社会革命。"},
+ {t:"第八章 · 二级", q:"习近平新时代中国特色社会主义思想的历史地位有哪三点？", a:"1、 马克思主义中国化时代化新的飞跃；\n2、 新时代党和国家事业发展的根本遵循；\n3、 实现中华民族伟大复兴的行动指南。"}
+];
+
+var order = CARDS.map(function(_, i){ return i; });
+var idx = 0, known = {}, dontKnow = {}, flipped = false, reviewMode = false, reviewList = [];
+
+function $(id){ return document.getElementById(id); }
+function currentList(){ return reviewMode ? reviewList : order; }
+
+function render(){
+  var list = currentList();
+  var total = list.length;
+  var doneCount = Object.keys(known).length + Object.keys(dontKnow).length;
+  $("fill").style.width = (CARDS.length ? Math.round(doneCount / CARDS.length * 100) : 0) + "%";
+  $("score").textContent = "会了 " + Object.keys(known).length + " · 还没会 " + Object.keys(dontKnow).length + " · 共 " + CARDS.length + " 张";
+  if (idx >= total) { showDone(total); return; }
+  $("doneCard").classList.add("hidden");
+  $("card").classList.remove("hidden");
+  var c = CARDS[list[idx]];
+  $("pos").textContent = (reviewMode ? "复习还没会的 · " : "") + "第 " + (idx + 1) + " / " + total + " 张";
+  $("tag").textContent = c.t;
+  $("q").textContent = c.q;
+  $("a").textContent = c.a;
+  flipped = false;
+  $("a").classList.add("hidden");
+  $("hint").classList.remove("hidden");
+  $("showRow").classList.remove("hidden");
+  $("markRow").classList.add("hidden");
+}
+
+function showDone(total){
+  $("card").classList.add("hidden");
+  $("showRow").classList.add("hidden");
+  $("markRow").classList.add("hidden");
+  $("pos").textContent = "这一轮抽完了";
+  var k = Object.keys(known).length, d = Object.keys(dontKnow).length;
+  $("doneTitle").textContent = d === 0 ? "全部会了" : "还差 " + d + " 张";
+  $("doneText").textContent = d === 0
+    ? CARDS.length + " 张必背句全过了一遍。考前再打乱顺序抽一轮，稳的。"
+    : "会了 " + k + " 张，还没会 " + d + " 张。点下面「只抽还没会的」，把这 " + d + " 张单独再过一遍。";
+  $("doneCard").classList.remove("hidden");
+}
+
+$("showBtn").onclick = function(){
+  flipped = true;
+  $("a").classList.remove("hidden");
+  $("hint").classList.add("hidden");
+  $("showRow").classList.add("hidden");
+  $("markRow").classList.remove("hidden");
+};
+function mark(isKnown){
+  var list = currentList();
+  var i = list[idx];
+  if (isKnown) { known[i] = true; delete dontKnow[i]; }
+  else { dontKnow[i] = true; delete known[i]; }
+  idx++;
+  render();
+}
+$("knowBtn").onclick = function(){ mark(true); };
+$("dontBtn").onclick = function(){ mark(false); };
+$("shuffleBtn").onclick = function(){
+  var list = reviewMode ? reviewList : order;
+  for (var i = list.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+  }
+  idx = 0; render();
+};
+$("reviewBtn").onclick = function(){
+  if (Object.keys(dontKnow).length === 0) { alert("还没有标「还没会」的卡，先抽一轮再说。"); return; }
+  reviewList = order.filter(function(i){ return dontKnow[i]; });
+  reviewMode = true; idx = 0; render();
+};
+$("resetBtn").onclick = function(){
+  known = {}; dontKnow = {}; reviewMode = false; reviewList = []; idx = 0;
+  order = CARDS.map(function(_, i){ return i; });
+  render();
+};
+render();
+</script>
+</body>
+</html>
