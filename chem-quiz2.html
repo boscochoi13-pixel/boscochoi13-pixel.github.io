@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大学化学基础2 模拟试卷（录音范围版）</title>
+<style>body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:820px;margin:0 auto;padding:20px;line-height:1.7;color:#222;background:#fafafa}h1{text-align:center;font-size:22px}h2{margin-top:32px;border-bottom:2px solid #333;padding-bottom:4px}.q{background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px 16px;margin:12px 0}button{margin:4px 6px 4px 0;padding:7px 14px;border:1px solid #999;border-radius:20px;background:#fff;cursor:pointer;font-size:15px}button.right{background:#d9f2d9;border-color:#2a7d2a}button.wrong{background:#f9d9d9;border-color:#b33}.ans{display:none;margin-top:8px;color:#2a7d2a}.note{color:#666;font-size:14px}#score{position:sticky;top:0;background:#222;color:#fff;padding:10px 16px;border-radius:10px;text-align:center;font-weight:bold}</style></head>
+<body><h1>大学化学基础2 模拟试卷（按老师录音范围）</h1>
+<p style="text-align:center">满分100分 · 命名20 / 选择24 / 反应式14 / 鉴别30 / 结构推导12</p>
+<p class="note">只按2026-11-27老师录音透露范围组题。鉴别第3道录音只说194页、位置未对上，暂用最可能的4.11代替。命名和选择点选即判分，其余点“看答案”自评。</p>
+<div id="score">已得分：0 / 44（命名+选择）</div>
+<h2>一、命名题（每题2分）</h2><div id="naming"></div>
+<h2>二、选择题（每题3分）</h2><div id="choice"></div>
+<h2>三、完成反应式（每题2分）</h2><div id="react"></div>
+<h2>四、鉴别题（每题10分）</h2><div id="ident"></div>
+<h2>五、结构式推导（12分）</h2><div id="struct"></div>
+<script>
+let score=0, done=new Set();
+function upd(){document.getElementById('score').textContent='已得分：'+score+' / 44（命名+选择）'}
+function mc(el,items,pts){items.forEach((it,i)=>{let d=document.createElement('div');d.className='q';d.innerHTML='<b>'+(i+1)+'、</b>'+it.q+'<br>';it.o.forEach(op=>{let b=document.createElement('button');b.textContent=op;b.onclick=()=>{let k=el+i;if(done.has(k))return;done.add(k);if(op===it.a){b.classList.add('right');score+=pts}else{b.classList.add('wrong');[...d.querySelectorAll('button')].find(x=>x.textContent===it.a).classList.add('right')}upd()};d.appendChild(b)});document.getElementById(el).appendChild(d)})}
+function reveal(el,items){items.forEach((it,i)=>{let d=document.createElement('div');d.className='q';d.innerHTML='<b>'+(i+1)+'、</b>'+it.q+'<br>';let b=document.createElement('button');b.textContent='看答案';let a=document.createElement('div');a.className='ans';a.textContent=it.a;b.onclick=()=>a.style.display='block';d.appendChild(b);d.appendChild(a);document.getElementById(el).appendChild(d)})}
+mc('naming',[
+{q:'CH<sub>2</sub>=CH—CH<sub>2</sub>—CH<sub>3</sub>',o:['1-丁烯','2-丁烯','异丁烯'],a:'1-丁烯'},
+{q:'CH<sub>3</sub>—CH=CH—CH<sub>3</sub>（两个CH<sub>3</sub>在双键同侧）',o:['顺-2-丁烯','反-2-丁烯','1-丁烯'],a:'顺-2-丁烯'},
+{q:'CH<sub>2</sub>=C(CH<sub>3</sub>)—CH<sub>3</sub>',o:['2-甲基丙烯','1-丁烯','2-丁烯'],a:'2-甲基丙烯'},
+{q:'C<sub>6</sub>H<sub>5</sub>—OH（俗名石碳酸）',o:['苯酚','苯甲醇','甲苯酚'],a:'苯酚'},
+{q:'苯环上—OH与—CH<sub>3</sub>相邻',o:['邻甲苯酚','间甲苯酚','对甲苯酚'],a:'邻甲苯酚'},
+{q:'苯环上—OH与—CH<sub>3</sub>相对',o:['邻甲苯酚','间甲苯酚','对甲苯酚'],a:'对甲苯酚'},
+{q:'CHCl<sub>3</sub>',o:['三氯甲烷','四氯化碳','二氯甲烷'],a:'三氯甲烷'},
+{q:'C<sub>6</sub>H<sub>5</sub>—CHO',o:['苯甲醛','苯乙醛','苯甲酸'],a:'苯甲醛'},
+{q:'C<sub>6</sub>H<sub>5</sub>—CH=CH<sub>2</sub>',o:['苯乙烯','乙苯','苯乙炔'],a:'苯乙烯'},
+{q:'CH<sub>3</sub>COOCH<sub>2</sub>CH<sub>3</sub>',o:['乙酸乙酯','甲酸乙酯','乙酸甲酯'],a:'乙酸乙酯'}],2);
+mc('choice',[
+{q:'有机化合物中的化学键主要是',o:['离子键','共价键','金属键','氢键'],a:'共价键'},
+{q:'来苏尔消毒剂的主要成分是',o:['苯酚','甲酚','乙醇','甲醛'],a:'甲酚'},
+{q:'汽车水箱防冻剂的主要成分是',o:['甲醇','乙醇','乙二醇','丙三醇'],a:'乙二醇'},
+{q:'2,4-二硝基苯肼最常用于鉴别',o:['醇','醚','含羰基化合物','卤代烃'],a:'含羰基化合物'},
+{q:'吸电子基团对羧酸酸性的影响是',o:['增强','减弱','无影响','使酸性消失'],a:'增强'},
+{q:'氟利昂属于',o:['醇','酚','卤代烃','羧酸'],a:'卤代烃'},
+{q:'加热液体前加入沸石的目的是',o:['加快反应','防止暴沸','提高产率','作催化剂'],a:'防止暴沸'},
+{q:'邻苯二酚、间苯二酚、对苯二酚互为',o:['同系物','位置异构体','官能团异构体','同一物质'],a:'位置异构体'}],3);
+reveal('react',[
+{q:'CH<sub>3</sub>CH<sub>2</sub>C≡CCH<sub>3</sub> —KMnO<sub>4</sub>/H<sup>+</sup>、△→',a:'丙酸 + 乙酸（炔氧化断裂）'},
+{q:'乙苯 —Br<sub>2</sub>/FeBr<sub>3</sub>→（主、次产物）',a:'对溴乙苯（主）+ 邻溴乙苯（次）'},
+{q:'(CH<sub>3</sub>)<sub>3</sub>CBr —NaOH/H<sub>2</sub>O→',a:'异丁烯（消除）'},
+{q:'3-己醇 —浓H<sub>2</sub>SO<sub>4</sub>/△→（主、次产物）',a:'3-己烯（主）+ 2-己烯（次）'},
+{q:'对甲基苯甲醛 —KMnO<sub>4</sub>/H<sup>+</sup>、△→',a:'对苯二甲酸'},
+{q:'(CH<sub>3</sub>)<sub>2</sub>CHOH + 对甲基苯甲酰氯 →',a:'对甲基苯甲酸异丙酯（酯化）'},
+{q:'HOCH<sub>2</sub>CH<sub>2</sub>COOH —LiAlH<sub>4</sub>→',a:'1,3-丙二醇'}]);
+reveal('ident',[
+{q:'正己烷与1-己烯',a:'加溴水（或酸性KMnO4）：褪色的是1-己烯，不褪色的是正己烷。'},
+{q:'丁醛、丁酮、丁醇',a:'先Tollen试剂，银镜的是丁醛；剩下加I2/NaOH，黄色CHI3沉淀的是丁酮，无沉淀的是丁醇。'},
+{q:'【暂用4.11】1,3-环己二烯、苯、1-己炔',a:'先银氨溶液，白色炔银沉淀的是1-己炔；剩下加溴水，褪色的是1,3-环己二烯，不褪色的是苯。'}]);
+reveal('struct',[
+{q:'A、B均为一氯一溴取代苯。B继续溴化只得到2种二溴产物；A继续溴化产物中含有1-氯-2,4-二溴苯（C），但不含1-氯-3,4-二溴苯（D）。写出A、B、C、D。',a:'B为对氯溴苯（对位，溴化只得2种）；A为邻氯溴苯；C为1-氯-2,4-二溴苯；D为1-氯-3,4-二溴苯。'}]);
+</script></body></html>
